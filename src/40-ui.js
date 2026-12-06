@@ -1007,10 +1007,8 @@ UI.prototype.transformedNode = function () {
   if (suffix) expr = expr + suffix;
   try {
     const node = math.parse(expr);
-    // 展开显示：多项式用 rationalize 展开 (x-h)^2 等，其余用 simplify
-    let display = null;
-    try { const r = math.rationalize(node); if (r && r.toString() !== node.toString()) display = r; } catch (e) {}
-    if (!display) { try { const s = math.simplify(node, {}, math.simplify.realContext); if (s.toString() !== node.toString()) display = s; } catch (e) {} }
+    // 展开显示：多项式用精确系数展开 (x-h)^2 等（避免 rationalize 组合爆炸），其余用受限 simplify
+    const display = MATH_.expandedDisplay(node);
     return { node, display: display || node };
   } catch (e) { return null; }
 };

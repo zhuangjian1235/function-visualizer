@@ -39,10 +39,13 @@ function substParamsExact(node, params) {
 function derivativeOf(node, params) {
   let n = params ? substParamsExact(node, params) : node;
   if (n.kind === 'piecewise') {
-    return { kind: 'piecewise', cases: n.cases.map(c => ({ expr: beautifyDeriv(math.simplify(math.derivative(c.expr, 'x'), {}, math.simplify.realContext)), cond: c.cond })) };
+    return { kind: 'piecewise', cases: n.cases.map(c => {
+      const d = safeSimplify(math.derivative(c.expr, 'x'));
+      return { expr: beautifyDeriv(d || math.derivative(c.expr, 'x')), cond: c.cond };
+    }) };
   }
   let d;
-  try { d = math.simplify(math.derivative(n, 'x'), {}, math.simplify.realContext); }
+  try { d = safeSimplify(math.derivative(n, 'x')) || math.derivative(n, 'x'); }
   catch (e) { return null; }
   return beautifyDeriv(d);
 }
@@ -66,6 +69,82 @@ function beautifyDeriv(node) {
 function polyCoeffsExact(node) {
   // coeffsFromNode 已覆盖多项式 + - * /（常数分母）^ 与括号；高次幂（>20）返回 null 即"优雅拒绝"
   return coeffsFromNode(node);
+}
+
+/* ================= 符号运算规模保护 =================
+   mathjs 的 rationalize / simplify 在「多个 (x-a)^k 之和」这类输入上会组合爆炸
+   （例如 8+10(x-1)+12(x-1)^2+6(x-1)^3+(x-1)^4 可让 single-thread 卡死数分钟）。
+   策略：
+   1) 能判定为单变量多项式时，直接用精确系数重建节点（O(次数)，无爆炸风险）；
+   2) 其余情况按节点规模设硬上限，超限直接放弃，宁可退回未展开形式也不能卡住界面。 */
+function countNodes(node, cap) {
+  let n = 0;
+  const walk = nd => {
+    if (!nd || n > cap) return;
+    n++;
+    if (nd.args) { for (const a of nd.args) walk(a); }
+    if (nd.content) walk(nd.content);
+    if (nd.items) { for (const it of nd.items) walk(it); }
+  };
+  walk(node);
+  return n;
+}
+const SYMBOL_NODE_CAP = 48;
+
+/* Rat 系数 → 多项式节点（恒等展开，不做化简猜测） */
+function polyToNode(coeffs) {
+  if (!coeffs || !coeffs.length) return null;
+  let deg = coeffs.length - 1;
+  while (deg > 0 && coeffs[deg].isZero()) deg--;
+  if (deg === 0 && coeffs[0].isZero()) { try { return math.parse('0'); } catch (e) { return null; } }
+  const terms = [];
+  for (let i = deg; i >= 0; i--) {
+    const c = coeffs[i];
+    if (c.isZero()) continue;
+    const neg = c.sign() < 0;
+    const a = c.abs();
+    let core;
+    if (i === 0) core = a.toDisplay();
+    else if (i === 1) core = a.eq(new Rat(1n)) ? 'x' : '(' + a.toDisplay() + ')*x';
+    else core = a.eq(new Rat(1n)) ? 'x^' + i : '(' + a.toDisplay() + ')*x^' + i;
+    terms.push((neg ? '-' : '') + core);
+  }
+  if (!terms.length) return null;
+  let src = terms[0];
+  for (let k = 1; k < terms.length; k++) {
+    src += terms[k].charAt(0) === '-' ? terms[k] : '+' + terms[k];
+  }
+  try { return math.parse(src); } catch (e) { return null; }
+}
+/* 纯多项式 → 展开节点；非多项式返回 null */
+function expandPolyNode(node) {
+  try {
+    const c = polyCoeffsExact(node);
+    if (!c || c.length < 2) return null;
+    return polyToNode(c);
+  } catch (e) { return null; }
+}
+/* 安全版 rationalize：规模超限 / 抛错 一律返回 null */
+function safeRationalize(node, simplify) {
+  if (!node) return null;
+  if (countNodes(node, SYMBOL_NODE_CAP) > SYMBOL_NODE_CAP) return null;
+  try { return math.rationalize(node, simplify); } catch (e) { return null; }
+}
+/* 安全版 simplify：规模超限 / 抛错 一律返回 null */
+function safeSimplify(node) {
+  if (!node) return null;
+  if (countNodes(node, SYMBOL_NODE_CAP) > SYMBOL_NODE_CAP) return null;
+  try { return math.simplify(node, {}, math.simplify.realContext); } catch (e) { return null; }
+}
+/* 统一「展开显示」：多项式走精确展开，否则尝试 rationalize / simplify */
+function expandedDisplay(node) {
+  const poly = expandPolyNode(node);
+  if (poly) return poly;
+  const r = safeRationalize(node);
+  if (r && r.toString() !== node.toString()) return r;
+  const s = safeSimplify(node);
+  if (s && s.toString() !== node.toString()) return s;
+  return null;
 }
 function coeffsFromNode(node) {
   // 返回 Rat[] 或 null（非多项式）
@@ -421,10 +500,12 @@ function analyzeDomain(fn) {
   else collectDen(node);
 
   // 洞检测：整体 P/Q 因式分解找公因子
+  // 注意：只有存在分母时才可能有「可去间断点」；纯和式（无除法）直接跳过，
+  // 否则 math.rationalize 会在多个 (x-a)^k 之和上组合爆炸导致页面卡死。
   const holeSet = new Map();
-  if (node.kind !== 'piecewise') {
+  if (node.kind !== 'piecewise' && denoms.length > 0) {
     try {
-      const rat = math.rationalize(node, true);
+      const rat = expandPolyNode(node) ? null : safeRationalize(node, true);
       if (rat && rat.numerator && rat.denominator) {
         const pcNum = polyCoeffsExact(rat.numerator), pcDen = polyCoeffsExact(rat.denominator);
         if (pcNum && pcDen) {
@@ -805,8 +886,16 @@ function translateExact(fn, aRat, bRat) {
   let node;
   try { node = math.parse(expr); } catch (e) { return null; }
   let display = null;
-  try { const r = math.rationalize(node); if (r && r.toString() !== node.toString()) display = r; } catch (e) {}
-  if (!display) { try { const s = math.simplify(node, {}, math.simplify.realContext); if (s.toString() !== node.toString()) display = s; } catch (e) {} }
+  const polyDisp = expandPolyNode(node);
+  if (polyDisp) display = polyDisp;
+  else {
+    const r = safeRationalize(node);
+    if (r && r.toString() !== node.toString()) display = r;
+    else {
+      const s = safeSimplify(node);
+      if (s && s.toString() !== node.toString()) display = s;
+    }
+  }
   return { kind: 'function', node, display: display || node, src: (display || node).toString() };
 }
 /* 非一次函数 + 旋转：参数曲线 (X(t), Y(t)) = R(-θ)(t-a, f(t)-b) */
@@ -873,8 +962,9 @@ function paramImplicit(fn) {
   try { Fnode = math.parse('(' + inner.toString() + ')-(' + numToSrc(bN) + ')-X*(' + sS + ')-Y*(' + cS + ')'); }
   catch (e) { return null; }
   let display = Fnode;
-  try { const r = math.rationalize(Fnode); if (r && r.toString() !== Fnode.toString()) display = r; } catch (e) {}
-  if (display === Fnode) { try { const s = math.simplify(Fnode, {}, math.simplify.realContext); if (s.toString() !== Fnode.toString()) display = s; } catch (e) {} }
+  const r = safeRationalize(Fnode);
+  if (r && r.toString() !== Fnode.toString()) display = r;
+  if (display === Fnode) { const s = safeSimplify(Fnode); if (s && s.toString() !== Fnode.toString()) display = s; }
   // 求值器：用数值节点（number 系数）求值，避免 Fraction 对象污染结果
   const compiled = display.compile();
   const evalF = (X, Y) => { try { const v = compiled.evaluate({ X: X, Y: Y }); return (typeof v === 'number' && isFinite(v)) ? v : NaN; } catch (e) { return NaN; } };
@@ -2019,11 +2109,11 @@ function conicImplicitNode(fn) {
 }
 function implicitDerivative(FNode) {
   let fx = null, fy = null;
-  try { fx = math.simplify(math.derivative(FNode, 'x'), {}, math.simplify.realContext); } catch (e) {}
-  try { fy = math.simplify(math.derivative(FNode, 'y'), {}, math.simplify.realContext); } catch (e) {}
+  try { const d = math.derivative(FNode, 'x'); fx = safeSimplify(d) || d; } catch (e) {}
+  try { const d = math.derivative(FNode, 'y'); fy = safeSimplify(d) || d; } catch (e) {}
   if (!fx || !fy) return null;
   let dydx = null;
-  try { dydx = math.simplify(math.parse('-(' + fx.toString() + ')/(' + fy.toString() + ')'), {}, math.simplify.realContext); } catch (e) {}
+  try { const n = math.parse('-(' + fx.toString() + ')/(' + fy.toString() + ')'); dydx = safeSimplify(n) || n; } catch (e) {}
   return { fx, fy, dydx };
 }
 
@@ -2247,4 +2337,5 @@ var MATH_ = {
   integrate, nthDerivative, nthIntegral, definiteIntegral, conicImplicitNode, implicitDerivative, paramDerivative, approxLimit,
   polyDiv, solveLinear, integrateRational, integrateTrigProduct, integrateTrigPower,
   numericIntegrate, matchNonElementary,
+  countNodes, polyToNode, expandPolyNode, safeRationalize, safeSimplify, expandedDisplay,
 };

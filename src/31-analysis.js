@@ -27,9 +27,10 @@ function findAsymptotes(fn) {
   // 垂直渐近线 = 极点
   for (const p of dom.poles) out.push({ type: 'vertical', x: p, tex: 'x=' + fmtNum(p, 4) });
 
-  // 水平/斜渐近线：有理式 P/Q
+  // 水平/斜渐近线：有理式 P/Q（无分母时无需 rationalize，避免符号爆炸）
   try {
-    const rat = math.rationalize(fn.expr, true);
+    let rat = null;
+    if (hasDivision(fn.expr)) rat = MATH_.safeRationalize(fn.expr, true);
     if (rat && rat.numerator && rat.denominator) {
       const num = MATH_.polyCoeffsExact(rat.numerator), den = MATH_.polyCoeffsExact(rat.denominator);
       if (num && den && num.length && den.length) {
@@ -175,7 +176,10 @@ function mkPart(lo, hi, loOpen, hiOpen, loTex, hiTex) {
 }
 function rationalizeParts(node) {
   try {
-    const r = math.rationalize(node, true);
+    // 纯多项式：分母恒为 1，直接给系数，跳过 rationalize（后者在幂次和式上会爆炸）
+    const pc = MATH_.polyCoeffsExact(node);
+    if (pc && pc.length) return { num: pc, den: [new Rat(1n)] };
+    const r = MATH_.safeRationalize(node, true);
     if (r && r.numerator && r.denominator) {
       const num = MATH_.polyCoeffsExact(r.numerator);
       const den = MATH_.polyCoeffsExact(r.denominator);
@@ -183,6 +187,19 @@ function rationalizeParts(node) {
     }
   } catch (e) {}
   return null;
+}
+/* 节点内是否含除法（决定是否需要走有理式分析） */
+function hasDivision(node) {
+  let found = false;
+  const walk = nd => {
+    if (!nd || found) return;
+    if (nd.isOperatorNode && nd.op === '/') { found = true; return; }
+    if (nd.args) { for (const a of nd.args) walk(a); }
+    if (nd.content) walk(nd.content);
+    if (nd.items) { for (const it of nd.items) walk(it); }
+  };
+  walk(node);
+  return found;
 }
 function polyInfinity(pc, dir) {
   const deg = pc.length - 1;
@@ -989,7 +1006,9 @@ function buildCompareSteps(result, steps) {
   if (diff) {
     alSub.push('= (' + (fb.tex || FRONTEND.nodeToTex(fb.node)) + ') - (' + (gb.tex || FRONTEND.nodeToTex(gb.node)) + ')');
     let expanded = null;
-    try { const r = math.rationalize(diff); if (r.toString() !== diff.toString()) expanded = r; } catch (e) {}
+    const polyDiff = MATH_.expandPolyNode(diff);
+    if (polyDiff && polyDiff.toString() !== diff.toString()) expanded = polyDiff;
+    else { const r = MATH_.safeRationalize(diff); if (r && r.toString() !== diff.toString()) expanded = r; }
     if (expanded) alSub.push('= ' + FRONTEND.nodeToTex(expanded));
   } else {
     alSub.push('（分支为数值反解，作差按数值采样进行）');
@@ -1082,7 +1101,9 @@ function buildIntersectionSteps(result, steps) {
   if (diff) {
     alSub.push('= (' + ftex + ') - (' + gtex + ')');
     let expanded = null;
-    try { const r = math.rationalize(diff); if (r.toString() !== diff.toString()) expanded = r; } catch (e) {}
+    const polyDiff2 = MATH_.expandPolyNode(diff);
+    if (polyDiff2 && polyDiff2.toString() !== diff.toString()) expanded = polyDiff2;
+    else { const r = MATH_.safeRationalize(diff); if (r && r.toString() !== diff.toString()) expanded = r; }
     if (expanded) alSub.push('= ' + FRONTEND.nodeToTex(expanded));
   } else {
     alSub.push('（分支为数值反解，作差按数值采样进行）');

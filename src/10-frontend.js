@@ -400,18 +400,53 @@ function numericEqual(nodeA, nodeB, domain, n = 8, seed = 42) {
   return true;
 }
 
-/* 符号第二意见：simplify(realContext)(a - b) === 0，辅以 rationalize 展开多项式幂 */
+/* 符号第二意见：simplify(realContext)(a - b) === 0，辅以 rationalize 展开多项式幂
+   注意：mathjs 的 simplify/rationalize 在「多个幂次之和」的差式上会组合爆炸，
+   因此先按节点规模设上限，超限直接放弃符号判定（返回 false，由数值比对兜底）。 */
+const SYMBOL_CAP = 48;
+function symbolNodeCount(node, cap) {
+  let n = 0;
+  const walk = nd => {
+    if (!nd || n > cap) return;
+    n++;
+    if (nd.args) { for (const a of nd.args) walk(a); }
+    if (nd.content) walk(nd.content);
+    if (nd.items) { for (const it of nd.items) walk(it); }
+  };
+  walk(node);
+  return n;
+}
 function symbolicallyEqual(nodeA, nodeB) {
+  // 0) 多项式快速路径：两侧都是单变量多项式时直接比系数（精确、O(次数)，绝无符号爆炸）
+  if (globalThis.MATH_ && MATH_.polyCoeffsExact) {
+    try {
+      const pa = MATH_.polyCoeffsExact(nodeA), pb = MATH_.polyCoeffsExact(nodeB);
+      if (pa && pb) {
+        const n = Math.max(pa.length, pb.length);
+        let same = true;
+        for (let i = 0; i < n; i++) {
+          const a = pa[i] || new Rat(0n), b = pb[i] || new Rat(0n);
+          if (!a.eq(b)) { same = false; break; }
+        }
+        return same;
+      }
+    } catch (e) { /* 继续走通用路径 */ }
+  }
+  let diff;
+  try { diff = math.parse('(' + nodeA.toString() + ')-(' + nodeB.toString() + ')'); }
+  catch (e) { return false; }
+  if (symbolNodeCount(diff, SYMBOL_CAP) > SYMBOL_CAP) return false;
   try {
-    const diff = math.parse('(' + nodeA.toString() + ')-(' + nodeB.toString() + ')');
     const s = math.simplify(diff, {}, math.simplify.realContext);
     if (s.toString() === '0') return true;
-    // simplify 不会展开 (x+1)^2 这类幂，改用 rationalize（把有理函数化为多项式比值）
-    // 仅当两侧都是代数/有理表达式时适用，否则抛错跳过
+  } catch (e) { /* ignore */ }
+  // simplify 不会展开 (x+1)^2 这类幂，改用 rationalize（把有理函数化为多项式比值）
+  // 仅当两侧都是代数/有理表达式时适用，否则抛错跳过
+  try {
     const r = math.rationalize(diff);
     if (r && r.toString() === '0') return true;
-    return false;
-  } catch (e) { return false; }
+  } catch (e) { /* ignore */ }
+  return false;
 }
 
 var FRONTEND = { normalize, buildFn, buildImplicitFn, makeImplicitEvaluator, collectParams, compileNode, evalFn, evalNodeWithParams, nodeToTex, tweakTex, numericEqual, symbolicallyEqual, splitTopLevel, findTopLevelComma, findTopLevelEq, isLetter, isDigit, UNICODE, SUP };
