@@ -205,28 +205,60 @@ Plot.prototype.render = function () {
   if (this.movingFrame) this.drawMovingFrame(this.movingFrame);
 
   // 阴影（比较 f>g）
-  if (this.store.compareTarget) this.drawCompareShade();
+  if (this.store.compareTarget && !this.learnAwait) this.drawCompareShade();
 
   // 曲线（按类型分发：隐式方程 / 参数方程 / 显式函数）
-  for (const fn of fns) {
-    if (fn.implicit) {
-      if (fn.paramSegs) this.drawParametricCurve(fn, fn.color, 2, null, 1);   // 圆锥曲线：参数方程（平滑）
-      else this.drawImplicitCurve(fn, fn.color, 1);                            // 一般隐式方程：网格等值线
-    } else if (fn.parametric) {
-      this.drawParametricCurve(fn, fn.color, 2, [7, 5], 0.9);
-    } else {
-      this.drawCurve(fn);
+  // 学习模式待绘制期间：隐藏所有函数图像，蒙上 75% 透明白
+  if (!this.learnAwait) {
+    for (const fn of fns) {
+      if (fn.implicit) {
+        if (fn.paramSegs) this.drawParametricCurve(fn, fn.color, 2, null, 1);   // 圆锥曲线：参数方程（平滑）
+        else this.drawImplicitCurve(fn, fn.color, 1);                            // 一般隐式方程：网格等值线
+      } else if (fn.parametric) {
+        this.drawParametricCurve(fn, fn.color, 2, [7, 5], 0.9);
+      } else {
+        this.drawCurve(fn);
+      }
     }
   }
 
   // 变换残影（历史位置）与变换后的曲线
-  if (this.ghosts) for (const g of this.ghosts) this.drawGhost(g);
-  if (this.transformCurve) this.drawTransformCurve(this.transformCurve);
+  if (this.ghosts && !this.learnAwait) for (const g of this.ghosts) this.drawGhost(g);
+  if (this.transformCurve && !this.learnAwait) this.drawTransformCurve(this.transformCurve);
+
+  // 学习模式：蒙白 + 用户笔迹（笔迹绘制在蒙层之上，保持清晰可见）
+  if (this.learnAwait) {
+    ctx.fillStyle = 'rgba(255,255,255,0.75)';
+    ctx.fillRect(0, 0, w, h);
+  }
+  if (this.learnStrokes && this.learnStrokes.length) this.drawLearnStrokes();
 
   // 交点/钉住读数
-  if (this.intersections) this.drawIntersections();
-  if (this.pinned) this.drawPinned();
-  else if (this.hover) this.drawHover();
+  if (this.intersections && !this.learnAwait) this.drawIntersections();
+  if (this.pinned && !this.learnAwait) this.drawPinned();
+  else if (this.hover && !this.learnAwait) this.drawHover();
+};
+
+/* 学习模式：用户手绘笔迹（红色，圆头圆角） */
+Plot.prototype.drawLearnStrokes = function () {
+  const ctx = this.ctx;
+  ctx.save();
+  ctx.strokeStyle = '#e11d48';
+  ctx.lineWidth = 3;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  for (const st of this.learnStrokes) {
+    if (!st || !st.length) continue;
+    if (st.length === 1) {
+      ctx.beginPath(); ctx.arc(st[0].x, st[0].y, 1.5, 0, TAU); ctx.fill();
+      continue;
+    }
+    ctx.beginPath();
+    ctx.moveTo(st[0].x, st[0].y);
+    for (let i = 1; i < st.length; i++) ctx.lineTo(st[i].x, st[i].y);
+    ctx.stroke();
+  }
+  ctx.restore();
 };
 Plot.prototype.drawGrid = function (ticks, usePi) {
   const ctx = this.ctx, vp = this.vp;

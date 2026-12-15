@@ -10,13 +10,6 @@ function initApp() {
   const renderer3d = new Renderer3D(canvas, store);
   const ui = new UI(store, plot, renderer3d);
 
-  // 初始示例函数
-  const f1 = FRONTEND.buildFn(FRONTEND.normalize('f(x)=x^2-2x-3'), 'f(x)=x^2-2x-3');
-  const f2 = FRONTEND.buildFn(FRONTEND.normalize('g(x)=2x+1'), 'g(x)=2x+1');
-  if (f1.ok) store.functions.push(f1.fn);
-  if (f2.ok) store.functions.push(f2.fn);
-  if (f2.ok) store.selectedId = f2.fn.id;
-
   function resize() {
     if (ui.mode === '3d') { renderer3d.resize(); renderer3d.render(); }
     else { plot.resize(); plot.render(); }

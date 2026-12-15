@@ -38,7 +38,14 @@ UI.prototype.build = function () {
   left.appendChild(this.left2d);
   left.appendChild(this.left3d);
   this.left3d.style.display = 'none';
-  const head = el('div', 'panel-head'); head.textContent = '函数'; this.left2d.appendChild(head);
+  const head = el('div', 'panel-head');
+  const headLeft = el('div', 'head-left');
+  headLeft.appendChild(el('span', null, '函数'));
+  const learnBtn = el('button', 'learn-btn', '学习模式');
+  learnBtn.title = '学习模式：隐藏函数图像，手绘后与标准图像对比评分';
+  headLeft.appendChild(learnBtn);
+  head.appendChild(headLeft);
+  this.left2d.appendChild(head);
 
   const inputWrap = el('div', 'input-wrap');
   const inputRow = el('div', 'input-row');
@@ -71,6 +78,28 @@ UI.prototype.build = function () {
   const readout = el('div', 'hover-readout');
   canvasHost.appendChild(readout);
 
+  // 学习模式浮层：提示标签 + 确定按钮
+  const learnLabel = el('div', 'learn-overlay-label', '请尝试绘图：');
+  canvasHost.appendChild(learnLabel);
+  const learnConfirm = el('button', 'learn-confirm', '确定');
+  canvasHost.appendChild(learnConfirm);
+
+  // 学习模式对比弹窗
+  const learnModal = el('div', 'learn-modal');
+  const learnCard = el('div', 'learn-card');
+  const learnClose = el('button', 'learn-close', '×');
+  learnClose.title = '关闭';
+  const learnCmpCanvas = document.createElement('canvas');
+  learnCmpCanvas.className = 'learn-compare-canvas';
+  const learnScore = el('div', 'learn-score');
+  const learnNote = el('div', 'learn-note');
+  learnNote.appendChild(el('span', 'info-ico', 'i'));
+  learnNote.appendChild(el('span', null, '此数据为AI测评，仅供参考'));
+  learnCard.appendChild(learnClose); learnCard.appendChild(learnCmpCanvas);
+  learnCard.appendChild(learnScore); learnCard.appendChild(learnNote);
+  learnModal.appendChild(learnCard);
+  document.body.appendChild(learnModal);
+
   // 右栏：图标抽屉（默认收起，画布为主）
   const right = document.querySelector('.col-right');
   this.right2d = el('div', 'right-pane');
@@ -80,7 +109,7 @@ UI.prototype.build = function () {
   this.right3d.style.display = 'none';
   this.buildDrawer(this.right2d);
 
-  this.el = { input, addBtn, errMsg, templates, fnlist, sliders, slidersTitle, canvas, canvasHost, topbar, readout, left2d: this.left2d, left3d: this.left3d, right2d: this.right2d, right3d: this.right3d };
+  this.el = { input, addBtn, errMsg, templates, fnlist, sliders, slidersTitle, canvas, canvasHost, topbar, readout, left2d: this.left2d, left3d: this.left3d, right2d: this.right2d, right3d: this.right3d, learnBtn, learnLabel, learnConfirm, learnModal, learnCmpCanvas, learnScore };
   this.buildTemplates();
   this.buildTopbar();
   this.build3dPanel();
@@ -92,6 +121,12 @@ UI.prototype.build = function () {
   this.implicitBranchIdx = 0;
   this.calcOrder = 1;
   this.mode = '2d';
+  // 学习模式状态
+  this.learnOn = false;       // 学习模式开关
+  this.learnAwait = false;    // 蒙白待绘制中
+  this.learnFnId = null;      // 学习模式中最新添加的目标函数
+  this.learnStrokes = [];     // 用户笔迹（画布 CSS 像素坐标）[{x,y}[]]
+  this.learnDrawing = false;  // 正在绘制中
 };
 
 /* 右栏图标抽屉：图标栏 + 5 个功能小页面 */
@@ -246,6 +281,7 @@ UI.prototype.addConic = function (type) {
   this.store.functions.push(fn);
   this.store.selectedId = fn.id;
   this.store.emit('add');
+  if (this.learnOn) this.learnFnId = fn.id;
   this.render();
 };
 /* 微积分运算入口 */
@@ -564,6 +600,13 @@ UI.prototype.bind = function () {
 
   addBtn.onclick = () => this.submit();
   input.addEventListener('keydown', e => { if (e.key === 'Enter') this.submit(); });
+
+  // 学习模式
+  this.el.learnBtn.onclick = () => this.toggleLearn();
+  this.el.learnConfirm.onclick = () => this.confirmLearn();
+  const learnClose = this.el.learnModal.querySelector('.learn-close');
+  learnClose.onclick = () => this.closeLearnModal();
+  this.el.learnModal.addEventListener('pointerdown', e => { if (e.target === this.el.learnModal) this.closeLearnModal(); });
   // 中文输入法拦截
   let composing = false;
   input.addEventListener('compositionstart', () => composing = true);
@@ -588,6 +631,17 @@ UI.prototype.bind = function () {
   });
   canvas.addEventListener('pointerdown', e => {
     if (this.mode === '3d') return;
+    // 学习模式待绘制期间：指针用于手绘，不触发平移/缩放
+    if (this.learnAwait) {
+      try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+      const pt = canvasPos(e);
+      this.learnStrokes.push([pt]);
+      this.learnDrawing = true;
+      canvas.classList.add('dragging');
+      this.plot.render();
+      e.preventDefault();
+      return;
+    }
     try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
     const pt = canvasPos(e);
     gt.down(e.pointerId, pt.x, pt.y);
@@ -595,17 +649,37 @@ UI.prototype.bind = function () {
   });
   canvas.addEventListener('pointermove', e => {
     if (this.mode === '3d') return;
+    if (this.learnAwait) {
+      if (this.learnDrawing) {
+        const st = this.learnStrokes[this.learnStrokes.length - 1];
+        if (st) {
+          const pt = canvasPos(e);
+          const last = st[st.length - 1];
+          if (Math.hypot(pt.x - last.x, pt.y - last.y) > 1.5) { st.push(pt); this.plot.render(); }
+        }
+      }
+      return;
+    }
     const pt = canvasPos(e);
     if (gt.pointers.size === 0) { this.onHover(e); return; }
     gt.move(e.pointerId, pt.x, pt.y);
   });
   const end2d = e => {
     if (this.mode === '3d') return;
+    if (this.learnAwait) {
+      if (this.learnDrawing) { this.learnDrawing = false; canvas.classList.remove('dragging'); }
+      return;
+    }
     gt.up(e.pointerId);
     if (gt.pointers.size === 0) canvas.classList.remove('dragging');
   };
   const cancel2d = e => {
     if (this.mode === '3d') return;
+    if (this.learnAwait) {
+      this.learnDrawing = false;
+      canvas.classList.remove('dragging');
+      return;
+    }
     gt.cancel(e.pointerId);
     if (gt.pointers.size === 0) canvas.classList.remove('dragging');
   };
@@ -613,6 +687,7 @@ UI.prototype.bind = function () {
   canvas.addEventListener('pointercancel', cancel2d);
   canvas.addEventListener('wheel', e => {
     if (this.mode === '3d') return;
+    if (this.learnAwait) { e.preventDefault(); return; }
     e.preventDefault();
     const pt = canvasPos(e);
     const f = e.deltaY < 0 ? 1.12 : 0.89;
@@ -697,6 +772,7 @@ UI.prototype.submit = function () {
   const built = FRONTEND.buildFn(r, raw);
   if (!built.ok) { this.showError(built.error); return; }
   this.store.addFn(built.fn, true);
+  if (this.learnOn) this.learnFnId = built.fn.id;
   this.el.errMsg.style.display = 'none';
   this.el.input.classList.remove('err');
   this.el.input.value = '';
@@ -706,6 +782,265 @@ UI.prototype.showError = function (msg) {
   this.el.errMsg.style.display = 'block';
   this.el.errMsg.textContent = msg;
   this.el.input.classList.add('err');
+};
+
+/* ---------- 学习模式 ---------- */
+UI.prototype.toggleLearn = function () {
+  if (this.learnOn) this.exitLearn();
+  else this.enterLearn();
+};
+UI.prototype.enterLearn = function () {
+  this.learnOn = true;
+  this.learnAwait = true;
+  this.learnFnId = null;
+  this.learnStrokes = [];
+  this.learnDrawing = false;
+  this.plot.pinned = null;
+  this.plot.hover = null;
+  this.el.learnBtn.classList.add('on');
+  this.el.learnLabel.style.display = 'block';
+  this.el.learnConfirm.style.display = 'block';
+  this.el.topbar.style.display = 'none';
+  this.el.readout.style.display = 'none';
+  this.render();
+};
+UI.prototype.exitLearn = function () {
+  this.learnOn = false;
+  this.learnAwait = false;
+  this.learnFnId = null;
+  this.learnStrokes = [];
+  this.learnDrawing = false;
+  this.el.learnBtn.classList.remove('on');
+  this.el.learnLabel.style.display = 'none';
+  this.el.learnConfirm.style.display = 'none';
+  this.el.topbar.style.display = '';
+  this.hideLearnModal();
+  this.render();
+};
+UI.prototype.confirmLearn = function () {
+  const fn = this.learnFnId ? this.store.getById(this.learnFnId) : null;
+  if (!fn) { alert('请先输入一个函数，再点击确定'); return; }
+  this.learnAwait = false;
+  this.el.learnLabel.style.display = 'none';
+  this.el.learnConfirm.style.display = 'none';
+  this.el.topbar.style.display = '';
+  // 去掉蒙白、生成函数图像（用户笔迹保留）
+  this.render();
+  const score = this.computeLearnScore(fn);
+  this.showLearnModal(fn, score);
+};
+UI.prototype.closeLearnModal = function () {
+  // 关闭弹窗后结束本次学习模式：移除用户手绘，保留已生成的函数图像
+  this.exitLearn();
+};
+UI.prototype.hideLearnModal = function () {
+  this.el.learnModal.classList.remove('show');
+};
+
+/* 学习模式专用视口：与主画布共享世界坐标范围，映射到给定尺寸 */
+UI.prototype.learnViewport = function (W, H) {
+  const pv = this.plot.vp;
+  const vp = new Viewport(W, H);
+  vp.cx = pv.cx; vp.cy = pv.cy;
+  vp.ppx = W / (pv.cw / pv.ppx);
+  vp.ppy = H / (pv.ch / pv.ppy);
+  vp.dpr = 1;
+  return vp;
+};
+
+/* 把目标函数曲线绘制到指定 ctx（复用 Plot 的绘制逻辑，lw 可覆盖线宽） */
+UI.prototype.drawLearnTarget = function (ctx, vp, fn, lw) {
+  const tmp = { ctx: ctx, vp: vp };
+  if (fn.implicit) {
+    if (fn.paramSegs) Plot.prototype.drawParametricCurve.call(tmp, fn, fn.color, lw || 2.5, null, 1);
+    else Plot.prototype.drawImplicitCurve.call(tmp, fn, fn.color, 1);
+  } else if (fn.parametric) {
+    Plot.prototype.drawParametricCurve.call(tmp, fn, fn.color, lw || 2.5, [7, 5], 0.9);
+  } else {
+    const { points } = sampleCurve(fn, vp, fn.params);
+    ctx.save();
+    ctx.strokeStyle = fn.color;
+    ctx.lineWidth = lw || 2.5;
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    let started = false;
+    for (const p of points) {
+      const px = vp.xToPx(p.x), py = vp.yToPx(p.y);
+      if (p.breakAfter) { ctx.moveTo(px, py); started = false; continue; }
+      if (!started) { ctx.moveTo(px, py); started = true; }
+      else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+};
+
+/* 把用户笔迹（主画布像素 → 世界 → 目标视口）绘制到指定 ctx */
+UI.prototype.drawLearnStrokesTo = function (ctx, vp, color, lineWidth) {
+  const pv = this.plot.vp;
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = lineWidth;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  for (const st of this.learnStrokes) {
+    if (!st || !st.length) continue;
+    if (st.length === 1) {
+      ctx.beginPath();
+      ctx.arc(vp.xToPx(pv.pxToX(st[0].x)), vp.yToPx(pv.pxToY(st[0].y)), lineWidth / 2, 0, TAU);
+      ctx.fill();
+      continue;
+    }
+    ctx.beginPath();
+    const p0 = st[0];
+    ctx.moveTo(vp.xToPx(pv.pxToX(p0.x)), vp.yToPx(pv.pxToY(p0.y)));
+    for (let i = 1; i < st.length; i++) {
+      const pt = st[i];
+      ctx.lineTo(vp.xToPx(pv.pxToX(pt.x)), vp.yToPx(pv.pxToY(pt.y)));
+    }
+    ctx.stroke();
+  }
+  ctx.restore();
+};
+
+/* 形状相似度：双向最近点距离（带抖动容差），只比"大体形状" */
+UI.prototype.sampleLearnCurve = function (fn) {
+  const vp = this.plot.vp;
+  const pts = [];
+  if (fn.implicit) {
+    if (fn.paramSegs) {
+      const xr = vp.xRange();
+      const t0 = (fn.tRange && Array.isArray(fn.tRange)) ? fn.tRange[0] : xr[0];
+      const t1 = (fn.tRange && Array.isArray(fn.tRange)) ? fn.tRange[1] : xr[1];
+      const N = 400;
+      for (const seg of fn.paramSegs) {
+        for (let i = 0; i <= N; i++) {
+          const t = t0 + (t1 - t0) * i / N;
+          const X = seg.evalX(t), Y = seg.evalY(t);
+          if (isFinite(X) && isFinite(Y)) pts.push({ x: X, y: Y });
+        }
+      }
+    } else if (fn.implicitFn) {
+      // 与 drawImplicitCurve 相同的 marching squares，取等值线段端点
+      const xr = vp.xRange(), yr = vp.yRange();
+      const x0 = xr[0], x1 = xr[1], y0 = yr[0], y1 = yr[1];
+      const N = 160;
+      const dx = (x1 - x0) / N, dy = (y1 - y0) / N;
+      const grid = new Float64Array((N + 1) * (N + 1));
+      for (let j = 0; j <= N; j++) {
+        const y = y1 - j * dy;
+        for (let i = 0; i <= N; i++) {
+          const v = fn.implicitFn(x0 + i * dx, y);
+          grid[j * (N + 1) + i] = isFinite(v) ? v : NaN;
+        }
+      }
+      for (let j = 0; j < N; j++) {
+        for (let i = 0; i < N; i++) {
+          const f00 = grid[j * (N + 1) + i], f10 = grid[j * (N + 1) + i + 1];
+          const f01 = grid[(j + 1) * (N + 1) + i], f11 = grid[(j + 1) * (N + 1) + i + 1];
+          if (isNaN(f00) || isNaN(f10) || isNaN(f01) || isNaN(f11)) continue;
+          const e00 = f00 >= 0, e10 = f10 >= 0, e01 = f01 >= 0, e11 = f11 >= 0;
+          const seg = [];
+          if (e00 !== e10) seg.push([i + edgeT(f00, f10), j]);
+          if (e10 !== e11) seg.push([i + 1, j + edgeT(f10, f11)]);
+          if (e11 !== e01) seg.push([i + edgeT(f01, f11), j + 1]);
+          if (e01 !== e00) seg.push([i, j + edgeT(f00, f01)]);
+          if (seg.length === 2) {
+            pts.push({ x: x0 + seg[0][0] * dx, y: y1 - seg[0][1] * dy });
+            pts.push({ x: x0 + seg[1][0] * dx, y: y1 - seg[1][1] * dy });
+          }
+        }
+      }
+    }
+  } else if (fn.parametric) {
+    const xr = vp.xRange();
+    const t0 = (fn.tRange && Array.isArray(fn.tRange)) ? fn.tRange[0] : xr[0];
+    const t1 = (fn.tRange && Array.isArray(fn.tRange)) ? fn.tRange[1] : xr[1];
+    const N = 400;
+    for (let i = 0; i <= N; i++) {
+      const t = t0 + (t1 - t0) * i / N;
+      const X = fn.evalX(t), Y = fn.evalY(t);
+      if (isFinite(X) && isFinite(Y)) pts.push({ x: X, y: Y });
+    }
+  } else {
+    const { points } = sampleCurve(fn, vp, fn.params);
+    for (const p of points) if (!p.breakAfter) pts.push({ x: p.x, y: p.y });
+  }
+  // 只保留可见窗口内的点（用户只能在画布内画）
+  const xr = vp.xRange(), yr = vp.yRange();
+  let out = pts.filter(p => p.x >= xr[0] && p.x <= xr[1] && p.y >= yr[0] && p.y <= yr[1]);
+  // 均匀降采样到 ≤ 600 点
+  if (out.length > 600) {
+    const step = out.length / 600;
+    const res = [];
+    for (let k = 0; k < 600; k++) res.push(out[Math.floor(k * step)]);
+    out = res;
+  }
+  return out;
+};
+UI.prototype.sampleLearnStrokes = function () {
+  const vp = this.plot.vp;
+  const pts = [];
+  for (const st of this.learnStrokes) {
+    for (const p of st) pts.push({ x: vp.pxToX(p.x), y: vp.pxToY(p.y) });
+  }
+  if (pts.length > 800) {
+    const step = pts.length / 800;
+    const res = [];
+    for (let k = 0; k < 800; k++) res.push(pts[Math.floor(k * step)]);
+    return res;
+  }
+  return pts;
+};
+UI.prototype.computeLearnScore = function (fn) {
+  const curvePts = this.sampleLearnCurve(fn);
+  const strokePts = this.sampleLearnStrokes();
+  if (!curvePts.length || !strokePts.length) return 0;
+  const vp = this.plot.vp;
+  const xr = vp.xRange(), yr = vp.yRange();
+  // 抖动容差：可见世界范围的 8%（手绘抖动/触屏抖动不计入扣分）
+  const tol = 0.08 * Math.max(xr[1] - xr[0], yr[1] - yr[0]);
+  // 一组点到另一组的平均最近距离（归一化到容差，超容差记 1）
+  const meanNormDist = (pts, refs) => {
+    let sum = 0;
+    for (const p of pts) {
+      let best = Infinity;
+      for (const q of refs) {
+        const dx = p.x - q.x, dy = p.y - q.y;
+        const d2 = dx * dx + dy * dy;
+        if (d2 < best) best = d2;
+      }
+      sum += Math.min(1, Math.sqrt(best) / tol);
+    }
+    return sum / pts.length;
+  };
+  const s2c = 1 - meanNormDist(strokePts, curvePts); // 用户笔迹贴近标准曲线的程度
+  const c2s = 1 - meanNormDist(curvePts, strokePts); // 标准曲线被用户覆盖的程度
+  return Math.round(100 * Math.max(0, 0.6 * s2c + 0.4 * c2s));
+};
+
+/* 对比弹窗：标准图像与用户笔迹重叠展示 + 相似度 */
+UI.prototype.showLearnModal = function (fn, score) {
+  const cv = this.el.learnCmpCanvas;
+  const dpr = window.devicePixelRatio || 1;
+  const W = cv.clientWidth || 520;
+  const H = 300;
+  cv.width = Math.round(W * dpr);
+  cv.height = Math.round(H * dpr);
+  const c = cv.getContext('2d');
+  c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  c.fillStyle = '#fff'; c.fillRect(0, 0, W, H);
+  const vp = this.learnViewport(W, H);
+  // 浅色网格与坐标轴
+  const ticks = buildTicks(vp, hasTrig(fn.expr || ''));
+  Plot.prototype.drawGrid.call({ ctx: c, vp: vp }, ticks, false);
+  Plot.prototype.drawAxes.call({ ctx: c, vp: vp });
+  // 重叠对比：先画标准函数图像，再画用户笔迹
+  this.drawLearnTarget(c, vp, fn);
+  this.drawLearnStrokesTo(c, vp, '#e11d48', 3);
+  this.el.learnScore.innerHTML = '本次函数图像相似程度：<b>' + score + '%</b>';
+  this.el.learnModal.classList.add('show');
 };
 
 UI.prototype.doOp = function (op) {
@@ -1101,6 +1436,9 @@ UI.prototype.render = function () {
   this.renderTransformFormula();
   this.applyTransformToPlot();
   this.refreshInterval();
+  // 同步学习模式状态到绘图器
+  this.plot.learnAwait = this.learnAwait;
+  this.plot.learnStrokes = this.learnStrokes;
   this.plot.render();
 };
 UI.prototype.renderFunctionList = function () {
