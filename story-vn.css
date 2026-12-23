@@ -1,0 +1,408 @@
+/* 《变化与对应》第三版 · 七幕视觉小说舞台（建立在 story.css 的历史画境与工坊之上）
+   对白是主时间线：人物说到哪里，随讲的动画就在画境里演到哪里。 */
+
+.story-page { padding-top: 20px; }
+.story-page > .crumbs { margin-bottom: 12px; }
+
+.vn-shell {
+  position: relative;
+  border: 1px solid #8b7354;
+  border-radius: 15px;
+  background: #1d1712;
+  box-shadow: 0 24px 58px rgba(49, 30, 12, 0.22), 0 2px 0 rgba(255, 246, 224, 0.08) inset;
+  color: #f7ead3;
+}
+.vn-stage {
+  --vn-accent: #efc380;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-height: 820px;
+  overflow: hidden;
+  border-radius: 14px 14px 0 0;
+  background: #201913;
+  color: #fff3dd;
+}
+.vn-backdrop {
+  position: absolute; inset: 0; z-index: -3;
+  background-position: center; background-size: cover; background-repeat: no-repeat;
+  transform: scale(1.012);
+}
+.scene-w1 .vn-backdrop { background-image: url("art/backgrounds/w1.svg"); --vn-accent: #f1c37e; }
+.scene-w2 .vn-backdrop { background-image: url("art/backgrounds/w2.svg"); --vn-accent: #e8c184; }
+.scene-w3 .vn-backdrop { background-image: url("art/backgrounds/w3.svg"); --vn-accent: #f2c27d; }
+.scene-w4 .vn-backdrop { background-image: url("art/backgrounds/w4.svg"); --vn-accent: #ebc184; }
+.scene-w5 .vn-backdrop { background-image: url("art/backgrounds/w5.svg"); --vn-accent: #efbe7e; }
+.scene-w6 .vn-backdrop { background-image: url("art/backgrounds/w6.svg"); --vn-accent: #bcd6dc; }
+.scene-w7 .vn-backdrop { background-image: url("art/backgrounds/w7.svg"); --vn-accent: #f3c48b; }
+.vn-shade {
+  position: absolute; inset: 0; z-index: -2; pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(11, 8, 6, 0.83) 0%, rgba(14, 9, 6, 0.57) 18%, rgba(15, 10, 7, 0.15) 43%, rgba(12, 8, 6, 0.22) 64%, rgba(10, 7, 5, 0.8) 100%),
+    linear-gradient(90deg, rgba(10, 7, 5, 0.36) 0%, transparent 35%, transparent 70%, rgba(10, 7, 5, 0.22) 100%);
+}
+
+/* ---------- 台口：标题、时间与地点、七幕行迹 ---------- */
+.vn-scene-head {
+  position: relative; z-index: 5;
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 24px 30px;
+  padding: 31px 38px 0;
+}
+.vn-scene-title { min-width: 0; max-width: 800px; }
+.vn-kicker {
+  margin: 0; color: var(--vn-accent); font-size: 0.68rem; font-weight: 700;
+  letter-spacing: 0.17em; line-height: 1.8;
+}
+.vn-kicker span { opacity: 0.55; padding: 0 3px; }
+.vn-scene-head h1 {
+  margin: 8px 0 8px; color: #fff5e0;
+  font-family: var(--serif); font-weight: 700;
+  font-size: clamp(2.45rem, 4.45vw, 4.05rem); line-height: 1.12; letter-spacing: 0.025em;
+  text-shadow: 0 3px 16px rgba(0, 0, 0, 0.36), 0 1px 0 rgba(0, 0, 0, 0.3);
+}
+.vn-tagline {
+  margin: 0; max-width: 46em; color: #f3e2c8;
+  font-family: var(--serif); font-size: 1.02rem; line-height: 1.9;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6);
+}
+.vn-scene-right { flex: 0 1 390px; min-width: 245px; padding-top: 7px; display: flex; flex-direction: column; align-items: flex-end; gap: 11px; }
+.vn-meta {
+  display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: baseline; gap: 3px 8px;
+  color: #ead5b4; font-size: 0.75rem; line-height: 1.8; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7);
+}
+.vn-meta i { font-style: normal; color: #c4a77f; }
+.vn-journey { justify-content: flex-end; }
+.vn-stage a:focus-visible, .vn-stage button:focus-visible { outline-color: #ffe0a4; }
+
+/* ---------- 人物：主说话人在前，前一位说话人退到右后方 ---------- */
+.vn-actors { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+.vn-portrait {
+  position: absolute; bottom: -20px; left: 37%; z-index: 2;
+  height: clamp(480px, 46vw, 652px); margin: 0;
+  opacity: 0.95; filter: drop-shadow(0 24px 23px rgba(0, 0, 0, 0.43));
+  transform-origin: 50% 100%;
+}
+.vn-portrait img { display: block; height: 100%; width: auto; max-width: none; }
+.vn-portrait.is-main.is-entering { animation: vn-portrait-enter 0.36s var(--ease-out-strong) both; }
+.vn-portrait.is-main.is-listening { opacity: 0.87; filter: saturate(0.9) brightness(0.93) drop-shadow(0 22px 22px rgba(0, 0, 0, 0.4)); }
+.vn-portrait.is-second {
+  left: auto; right: 4%; bottom: -34px; z-index: 1;
+  height: clamp(400px, 38vw, 548px); opacity: 0.64;
+  filter: saturate(0.69) brightness(0.77) drop-shadow(0 20px 20px rgba(0, 0, 0, 0.42));
+}
+@keyframes vn-portrait-enter {
+  from { opacity: 0.62; translate: 0 8px; scale: 0.988; }
+  to { opacity: 0.95; translate: 0 0; scale: 1; }
+}
+
+/* ---------- 舞台下半：左边随讲画面，右边对白 / 回应 ---------- */
+.vn-deck {
+  position: relative; z-index: 4; margin-top: auto;
+  display: grid; grid-template-columns: minmax(0, 0.76fr) minmax(0, 1.22fr);
+  gap: 14px; align-items: end;
+  padding: 144px 26px 6px;
+}
+.vn-deck.is-solo { grid-template-columns: minmax(0, 870px); justify-content: center; padding-top: 196px; }
+
+.vn-board {
+  position: relative; align-self: end; min-width: 0;
+  padding: 13px 14px 12px;
+  border: 1px solid rgba(235, 202, 152, 0.33); border-radius: 11px;
+  background: linear-gradient(160deg, rgba(31, 22, 16, 0.83), rgba(19, 14, 10, 0.9));
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.35), 0 1px 0 rgba(255, 244, 216, 0.07) inset;
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+}
+.vn-board.is-demo { border-color: rgba(238, 195, 126, 0.58); box-shadow: 0 22px 48px rgba(0, 0, 0, 0.42), 0 0 0 4px rgba(239, 195, 126, 0.055); }
+.vn-board-label {
+  display: flex; align-items: center; gap: 10px; margin: 0 2px 8px;
+  color: #e1be8d; font-size: 0.63rem; font-weight: 700; letter-spacing: 0.12em; line-height: 1.6;
+}
+.vn-board-label i { flex: 1; height: 1px; background: linear-gradient(90deg, rgba(230, 196, 141, 0.45), transparent); }
+.vn-board.is-demo .vn-board-label { color: #f5d59d; }
+.vn-board.is-demo .vn-board-label::before {
+  content: ""; width: 6px; height: 6px; border-radius: 50%; background: #f0b95c;
+  box-shadow: 0 0 0 3px rgba(240, 185, 92, 0.16);
+}
+.vn-static-art { border-radius: 8px; overflow: hidden; }
+.vn-static-art .story-visual { display: block; width: 100%; max-width: 100%; height: auto; margin: 0; border-radius: 8px; box-shadow: none; }
+.vn-board-caption { margin: 9px 2px 0; color: #d9c6aa; font-family: var(--serif); font-size: 0.8rem; line-height: 1.65; }
+.vn-board [data-demo-mount] { margin: 0; }
+.vn-board .story-demo { overflow: hidden; border: 1px solid rgba(232, 201, 146, 0.62); border-radius: 8px; background: #fbf4e5; color: #32261c; box-shadow: 0 11px 25px rgba(0, 0, 0, 0.22); }
+.vn-board .demo-head { display: none; }
+.vn-board .demo-canvas { padding: 1px 0 0; border-radius: 7px 7px 0 0; background: #fbf4e5; }
+.vn-board .demo-hint { margin: 7px 12px 0; color: #55483b; font-size: 0.79rem; line-height: 1.72; }
+.vn-board .demo-readout { margin: 7px 12px 9px; padding: 6px 9px; border-radius: 3px; background: #eee5d4; font-size: 0.77rem; line-height: 1.68; }
+.vn-board .demo-control-row { gap: 7px 9px; padding: 9px 11px 1px; }
+.vn-board .demo-slider-label { flex: 1 1 100%; gap: 8px; }
+.vn-board .demo-slider-label > span { min-width: 56px; padding: 3px 7px; font-size: 0.8rem; }
+.vn-board .demo-buttons { width: 100%; gap: 7px; }
+.vn-board .btn-demo-play, .vn-board .btn-demo-reset { flex: 1 1 90px; min-height: 35px; padding: 4px 9px; font-size: 0.76rem; }
+.vn-board .btn-demo-play:focus-visible, .vn-board .btn-demo-reset:focus-visible { outline-color: var(--teal-deep); }
+
+.vn-dialogue-wrap { min-width: 0; }
+.vn-takeaway {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px;
+  margin: 0 0 9px; padding: 7px 12px; border-left: 2px solid #dfb071; border-radius: 0 3px 3px 0;
+  background: rgba(25, 18, 12, 0.55); color: #f3e3cb;
+  font-family: var(--serif); font-size: 0.86rem; line-height: 1.75;
+  -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px);
+}
+.vn-takeaway > span { color: #e3b87d; font-family: var(--sans); font-size: 0.62rem; font-weight: 700; letter-spacing: 0.1em; white-space: nowrap; }
+.vn-dialogue {
+  position: relative; min-width: 0;
+  padding: 20px 26px 18px;
+  border: 1px solid rgba(233, 207, 166, 0.76); border-radius: 11px;
+  background: linear-gradient(156deg, #fffaf1 0%, #fbf3e4 58%, #f7ecd9 100%);
+  color: #34291f;
+  box-shadow: 0 25px 50px rgba(0, 0, 0, 0.35), 0 1px 0 rgba(255, 255, 255, 0.8) inset;
+}
+.vn-dialogue::before {
+  content: ""; position: absolute; left: 26px; top: 0; width: 42px; height: 3px;
+  border-radius: 0 0 2px 2px; background: #b77743;
+}
+.vn-speaker-bar { display: flex; align-items: center; gap: 11px; margin: 0 0 10px; padding-bottom: 9px; border-bottom: 1px dotted #cdbb9f; }
+.vn-seal {
+  display: grid; place-items: center; flex: 0 0 auto; width: 41px; height: 41px;
+  border: 2px solid rgba(255, 248, 233, 0.32); border-radius: 50%;
+  background: #3a3128; color: #fff8e9; font-family: var(--serif); font-size: 1.15rem; font-weight: 700; line-height: 1;
+  box-shadow: 0 2px 0 rgba(76, 48, 21, 0.17);
+}
+.vn-speaker-bar.is-clay .vn-seal { background: #a36240; }
+.vn-speaker-bar.is-red .vn-seal { background: #9e4033; }
+.vn-speaker-bar.is-teal .vn-seal { background: #2e6470; }
+.vn-speaker-bar.is-gold .vn-seal { background: #a56c2d; }
+.vn-speaker-bar.is-purple .vn-seal { background: #6f4b73; }
+.vn-speaker-name { margin-right: 9px; color: #34261a; font-family: var(--serif); font-size: 1.16rem; font-weight: 700; letter-spacing: 0.035em; }
+.vn-speaker-role { color: #8a755d; font-size: 0.7rem; line-height: 1.6; }
+.vn-prose { margin: 0; color: #34291f; font-family: var(--sans); font-size: 1.09rem; line-height: 2.02; letter-spacing: 0.018em; overflow-wrap: anywhere; }
+.vn-prose.is-narration { color: #42362a; font-family: var(--serif); font-size: 1.1rem; line-height: 2.02; }
+.vn-dialogue h2:focus, .vn-reply:focus { outline: none; }
+.vn-dialogue [data-choice-feedback]:focus-visible { outline: 2px solid var(--teal-deep); outline-offset: 2px; }
+
+/* 轮到你回应：不是考试关，是对话里的一个分岔 */
+.vn-choice-head h2 { margin: 2px 0 8px; color: #2e2218; font-family: var(--serif); font-size: clamp(1.35rem, 2.1vw, 1.72rem); line-height: 1.38; letter-spacing: 0.015em; }
+.vn-turn-label { display: block; margin: 0 0 1px; color: #99602e; font-size: 0.66rem; font-weight: 700; letter-spacing: 0.11em; line-height: 1.7; }
+.vn-choice-prompt { font-size: 1.02rem; line-height: 1.9; }
+.vn-options { display: grid; gap: 7px; margin-top: 12px; }
+.vn-option {
+  display: flex; align-items: flex-start; gap: 10px; width: 100%;
+  padding: 9px 12px; border: 1px solid #d6c1a2; border-radius: 5px;
+  background: #fffbf4; color: #33271d; text-align: left;
+  font-size: 0.96rem; line-height: 1.65; cursor: pointer;
+  transition: border-color 0.14s ease, background-color 0.14s ease, color 0.14s ease, transform 0.1s var(--ease-out-strong);
+}
+.vn-option:hover:not(:disabled) { border-color: #9a6a3e; background: #fff5e3; }
+.vn-option:active:not(:disabled) { transform: scale(0.985); }
+.vn-option:disabled { cursor: default; opacity: 0.58; }
+.vn-option.is-correct, .vn-option.is-correct:disabled { border-color: #3e705e; background: #eef5ec; opacity: 1; }
+.vn-option.is-wrong { border-color: #a65544; background: #fbede7; opacity: 1; }
+.opt-letter {
+  display: grid; place-items: center; flex: 0 0 auto; width: 24px; height: 24px; margin-top: 1px;
+  border: 1px solid #bea681; border-radius: 50%; background: #f8eedc; color: #795b38;
+  font-family: var(--serif); font-size: 0.77rem; font-weight: 700; line-height: 1;
+}
+.vn-option.is-correct .opt-letter { border-color: #3e705e; background: #3e705e; color: #fff8e9; }
+.vn-option.is-wrong .opt-letter { border-color: #9e4c3c; background: #9e4c3c; color: #fff5e4; }
+.vn-reply {
+  display: flex; align-items: flex-start; gap: 10px; margin-top: 10px; padding: 10px 12px;
+  border-left: 3px solid #8e6a3b; border-radius: 0 4px 4px 0; background: #f2eadc; color: #5c4633;
+  animation: vn-reply-in 0.22s var(--ease-out-strong) both;
+}
+@keyframes vn-reply-in { from { opacity: 0; translate: 0 5px; } to { opacity: 1; translate: 0 0; } }
+.vn-reply.is-right { border-left-color: #3e705e; background: #edf5ea; color: #2a4c3f; }
+.vn-reply.is-wrong { border-left-color: #a45240; background: #fcf0e8; color: #6b372b; }
+.reply-mark { display: grid; place-items: center; flex: 0 0 auto; width: 23px; height: 23px; margin-top: 1px; border-radius: 50%; background: #fffaf1; color: inherit; font-family: var(--sans); font-size: 0.78rem; font-weight: 700; }
+.vn-reply b { display: block; font-family: var(--serif); font-size: 0.98rem; line-height: 1.6; }
+.vn-reply p { margin: 3px 0 0; font-size: 0.87rem; line-height: 1.75; }
+.vn-choice-note { margin: 10px 0 0; color: #7e6c58; font-size: 0.73rem; line-height: 1.7; }
+.vn-revisit { margin: 8px 0 0; color: #e6d1af; font-size: 0.72rem; line-height: 1.65; text-shadow: 0 1px 5px rgba(0, 0, 0, 0.65); }
+
+/* 落幕小结：与正文同样的纸色卡片，但不再占据整个舞台 */
+.vn-stage.has-finale { min-height: 700px; }
+.vn-dialogue.is-finale { padding: 25px 30px 21px; }
+.vn-finale-head { display: flex; align-items: flex-start; gap: 15px; margin-bottom: 13px; }
+.finale-seal { width: 48px; height: 48px; background: #9e4033; font-size: 1.3rem; }
+.vn-finale .vn-kicker { color: #965d30; margin: 0 0 2px; font-size: 0.64rem; letter-spacing: 0.12em; }
+.vn-finale h2 { margin: 0; color: #2d2218; font-family: var(--serif); font-size: clamp(1.7rem, 2.8vw, 2.25rem); line-height: 1.25; font-weight: 700; }
+.vn-lead { margin: 0 0 13px; color: #35281d; font-family: var(--serif); font-size: 1.13rem; line-height: 1.95; }
+.vn-points { display: grid; gap: 3px; margin: 0 0 15px; padding: 0; list-style: none; }
+.vn-points li { position: relative; padding-left: 19px; color: #40352a; font-size: 0.94rem; line-height: 1.87; }
+.vn-points li::before { content: "◆"; position: absolute; left: 1px; top: 0; color: #ac7a3c; font-size: 0.59rem; }
+.vn-bridge { margin: 0 0 17px; padding: 11px 15px; border-left: 3px solid #2e6470; background: #eaf0e8; }
+.vn-bridge span { display: block; margin-bottom: 2px; color: #3d656a; font-size: 0.64rem; font-weight: 700; letter-spacing: 0.12em; }
+.vn-bridge p { margin: 0; color: #2d403d; font-family: var(--serif); font-size: 1rem; line-height: 1.85; }
+.vn-finale-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 11px; }
+.vn-finale-actions .btn-primary { background: #30231a; border-color: #30231a; color: #fff5df; }
+.vn-finale-actions .btn-primary:hover { background: #7c2f26; border-color: #7c2f26; color: #fff5df; }
+.vn-finale-actions .btn-ghost { background: #fbf2e0; border-color: #cbb48f; color: #4c3a28; }
+.vn-text-link { margin-left: auto; color: var(--teal-deep); font-size: 0.8rem; }
+.vn-finale-note { margin: 15px 0 0; padding-top: 10px; border-top: 1px dotted #c4ae8c; color: #7c6b59; font-size: 0.67rem; line-height: 1.7; }
+
+/* ---------- 底栏：上一句 / 进度 / 继续 ---------- */
+.vn-controls {
+  position: relative; z-index: 6;
+  display: flex; align-items: center; gap: 15px;
+  padding: 8px 27px 17px; color: #f1dfc4;
+}
+.vn-prev {
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px; flex: 0 0 auto;
+  min-height: 38px; padding: 6px 12px; border: 1px solid rgba(235, 203, 156, 0.3); border-radius: 4px;
+  background: rgba(27, 19, 13, 0.5); color: #f0ddbf; font-size: 0.79rem; line-height: 1.4; cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s var(--ease-out-strong);
+}
+.vn-prev:hover:not(:disabled) { background: rgba(74, 52, 34, 0.6); border-color: rgba(245, 216, 169, 0.6); }
+.vn-prev:active:not(:disabled) { transform: scale(0.97); }
+.vn-prev:disabled { opacity: 0.35; cursor: default; }
+.vn-meter { display: flex; align-items: center; flex: 1 1 auto; gap: 11px; min-width: 0; }
+.vn-dots { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }
+.vn-dot { display: block; width: 6px; height: 6px; border-radius: 50%; background: rgba(255, 238, 208, 0.25); transition: background-color 0.18s ease; }
+.vn-dot.is-past { background: rgba(255, 236, 201, 0.6); }
+.vn-dot.is-current { width: 18px; border-radius: 4px; background: #efbb6e; }
+.vn-progress { flex: 1; min-width: 36px; height: 2px; border-radius: 99px; background: rgba(255, 236, 201, 0.17); overflow: hidden; }
+.vn-progress span { display: block; width: 100%; height: 100%; border-radius: inherit; background: #d6a360; transform-origin: left center; }
+.vn-count { color: #e4d2b4; font-size: 0.71rem; line-height: 1.6; white-space: nowrap; }
+.vn-next {
+  flex: 0 0 auto; min-height: 39px; padding: 6px 19px;
+  border: 1px solid #f9e3bb; border-radius: 4px; background: #f8e4be; color: #302317;
+  font-size: 0.83rem; font-weight: 700; line-height: 1.4; cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.24);
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s var(--ease-out-strong);
+}
+.vn-next:hover { background: #fff1d3; border-color: #fff1d3; color: #2c2015; transform: none; }
+.vn-next:active { transform: scale(0.97); }
+.vn-next:focus-visible, .vn-prev:focus-visible { outline: 3px solid #ffe0a4; outline-offset: 2px; }
+.vn-footnote {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 3px 14px;
+  padding: 8px 15px 9px; border-top: 1px solid rgba(255, 239, 210, 0.08); border-radius: 0 0 14px 14px;
+  background: #1d1712; color: #a9977f; font-size: 0.65rem; line-height: 1.65;
+}
+
+/* ---------- 中小屏：先看见人物和场景，再让画面与对白上下相对 ---------- */
+@media (max-width: 1120px) {
+  .vn-scene-head { padding: 26px 28px 0; }
+  .vn-deck { padding-left: 20px; padding-right: 20px; gap: 11px; }
+  .vn-dialogue { padding: 17px 21px 15px; }
+  .vn-prose { font-size: 1.02rem; line-height: 1.98; }
+  .vn-portrait { left: 32%; height: clamp(460px, 48vw, 600px); }
+  .vn-portrait.is-second { right: 1%; }
+  .vn-controls { padding-left: 21px; padding-right: 21px; }
+}
+@media (max-width: 1000px) {
+  .vn-stage { min-height: 0; }
+  .vn-scene-head { padding-top: 25px; }
+  .vn-scene-head h1 { font-size: clamp(2.25rem, 5.3vw, 3.4rem); }
+  .vn-portrait.is-second { display: none; }
+  .vn-actors { position: relative; inset: auto; flex: 0 0 auto; height: 286px; margin-top: 7px; overflow: hidden; }
+  .vn-portrait { left: 50%; bottom: -34px; height: 365px; transform: translateX(-53%); }
+  .vn-portrait img { height: 100%; }
+  .vn-deck { display: flex; flex-direction: column; align-items: stretch; gap: 11px; margin-top: 0; padding: 7px 20px 2px; }
+  .vn-deck.is-solo { padding-top: 18px; }
+  .vn-board { width: 100%; align-self: auto; }
+  .vn-board.is-note { display: grid; grid-template-columns: minmax(0, 205px) minmax(0, 1fr); gap: 11px 19px; align-items: center; }
+  .vn-board.is-note .vn-board-label { grid-column: 1 / -1; margin-bottom: -3px; }
+  .vn-board.is-note .vn-board-body { display: contents; }
+  .vn-board.is-note .vn-static-art { grid-column: 1; }
+  .vn-board.is-note .vn-board-caption { grid-column: 2; margin: 0; font-size: 0.87rem; }
+  .vn-dialogue-wrap { width: 100%; }
+  .vn-takeaway { background: rgba(23, 16, 11, 0.86); }
+  .vn-next { padding: 7px 16px; font-size: 0.78rem; }
+  .vn-dot { display: none; }
+  .vn-footnote { padding: 7px 13px 8px; }
+  .vn-deck.is-solo .vn-dialogue { max-width: 100%; }
+  .vn-stage.has-finale { min-height: 0; }
+}
+@media (max-width: 760px) {
+  .story-page { padding-top: 14px; padding-left: 12px; padding-right: 12px; }
+  .story-page > .crumbs { margin-bottom: 9px; font-size: 0.72rem; }
+  .vn-shell { border-radius: 12px; }
+  .vn-stage { border-radius: 11px 11px 0 0; }
+  .vn-scene-head { display: block; padding: 19px 17px 0; }
+  .vn-scene-head h1 { margin: 6px 0 6px; font-size: clamp(1.95rem, 9vw, 2.55rem); line-height: 1.17; }
+  .vn-kicker { font-size: 0.61rem; line-height: 1.75; }
+  .vn-tagline { font-size: 0.88rem; line-height: 1.78; }
+  .vn-scene-right { flex: 0 1 auto; min-width: 0; align-items: flex-start; gap: 8px; padding-top: 10px; }
+  .vn-meta { justify-content: flex-start; font-size: 0.68rem; line-height: 1.7; }
+  .vn-journey { justify-content: flex-start; max-width: none; gap: 4px; }
+  .vn-journey .story-step { width: 25px; height: 25px; font-size: 0.63rem; }
+  .vn-actors { height: 242px; margin-top: 2px; }
+  .vn-portrait { height: 316px; bottom: -28px; transform: translateX(-49%); }
+  .vn-deck { padding: 5px 12px 0; gap: 9px; }
+  .vn-board { padding: 11px 11px 10px; }
+  .vn-board.is-note { grid-template-columns: minmax(0, 145px) minmax(0, 1fr); gap: 8px 12px; }
+  .vn-board-label { font-size: 0.59rem; margin-bottom: 6px; }
+  .vn-board-caption { font-size: 0.77rem; }
+  .vn-board.is-note .vn-board-caption { font-size: 0.77rem; }
+  .vn-board .demo-hint { margin: 6px 10px 0; font-size: 0.73rem; line-height: 1.65; }
+  .vn-board .demo-readout { margin: 6px 10px 8px; font-size: 0.72rem; padding: 5px 8px; line-height: 1.6; }
+  .vn-board .demo-control-row { padding: 8px 9px 1px; gap: 6px; }
+  .vn-dialogue { padding: 16px 16px 14px; border-radius: 9px; }
+  .vn-dialogue::before { left: 16px; width: 34px; }
+  .vn-speaker-bar { gap: 9px; margin-bottom: 8px; padding-bottom: 8px; }
+  .vn-seal { width: 37px; height: 37px; font-size: 1.04rem; }
+  .vn-speaker-name { font-size: 1.07rem; margin-right: 7px; }
+  .vn-speaker-role { font-size: 0.65rem; }
+  .vn-prose { font-size: 1rem; line-height: 1.92; }
+  .vn-prose.is-narration { font-size: 1.02rem; line-height: 1.94; }
+  .vn-takeaway { padding: 6px 10px; font-size: 0.79rem; }
+  .vn-takeaway > span { font-size: 0.57rem; }
+  .vn-choice-head h2 { font-size: 1.28rem; }
+  .vn-choice-prompt { font-size: 0.97rem; line-height: 1.85; }
+  .vn-option { gap: 9px; padding: 9px 10px; font-size: 0.9rem; line-height: 1.65; }
+  .vn-choice-note { font-size: 0.69rem; }
+  .vn-dialogue.is-finale { padding: 18px 16px 16px; }
+  .vn-finale-head { gap: 11px; }
+  .finale-seal { width: 42px; height: 42px; font-size: 1.15rem; }
+  .vn-finale h2 { font-size: 1.55rem; }
+  .vn-lead { font-size: 1.02rem; line-height: 1.88; }
+  .vn-points li { font-size: 0.88rem; }
+  .vn-finale-actions { gap: 8px; }
+  .vn-finale-actions .btn { padding: 8px 13px; font-size: 0.82rem; }
+  .vn-text-link { margin-left: 0; width: 100%; }
+  .vn-controls { flex-wrap: wrap; gap: 7px 10px; padding: 9px 12px 13px; }
+  .vn-prev { min-height: 37px; padding: 6px 9px; font-size: 0.72rem; }
+  .vn-next { margin-left: auto; min-height: 37px; padding: 6px 12px; font-size: 0.74rem; }
+  .vn-meter { order: 3; flex: 1 1 100%; gap: 8px; }
+  .vn-progress { min-width: 45px; }
+  .vn-count { font-size: 0.67rem; }
+  .vn-footnote { padding: 7px 11px 8px; font-size: 0.6rem; }
+  .vn-board .demo-buttons { gap: 6px; }
+  .vn-board .btn-demo-play, .vn-board .btn-demo-reset { min-height: 36px; font-size: 0.74rem; }
+}
+@media (max-width: 390px) {
+  .vn-scene-head { padding-left: 14px; padding-right: 14px; }
+  .vn-deck { padding-left: 9px; padding-right: 9px; }
+  .vn-board.is-note { grid-template-columns: minmax(0, 125px) minmax(0, 1fr); }
+  .vn-dialogue { padding-left: 13px; padding-right: 13px; }
+}
+/* 指针设备才让靠近产生位移和抬升；触摸只用 :active 的即时按压反馈。 */
+@media (hover: hover) and (pointer: fine) {
+  .vn-next:hover:not(:disabled) { transform: translateY(-1px); }
+  .vn-next:hover:not(:disabled):active { transform: scale(0.97); }
+  .vn-finale-actions .btn:hover:not(:disabled) { transform: translateY(-1px); }
+}
+@keyframes vn-portrait-soft { from { opacity: 0.74; } to { opacity: 0.95; } }
+@keyframes vn-reply-soft { from { opacity: 0.55; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .vn-portrait.is-main.is-entering { animation: vn-portrait-soft 0.2s ease both !important; }
+  .vn-reply { animation: vn-reply-soft 0.18s ease both !important; }
+  .vn-option, .vn-next, .vn-prev, .vn-board .btn-demo-play, .vn-board .btn-demo-reset {
+    transition-property: background-color, border-color, color, opacity !important;
+    transition-duration: 0.08s !important;
+    transition-timing-function: ease !important;
+  }
+  .vn-option:active, .vn-option:hover, .vn-next:hover, .vn-next:active,
+  .vn-prev:active, .vn-finale-actions .btn:hover, .vn-board .btn-demo-play:active, .vn-board .btn-demo-reset:active { transform: none !important; }
+}
+body.reduce-motion .vn-portrait.is-main.is-entering { animation: vn-portrait-soft 0.2s ease both !important; }
+body.reduce-motion .vn-reply { animation: vn-reply-soft 0.18s ease both !important; }
+body.reduce-motion .vn-option, body.reduce-motion .vn-next, body.reduce-motion .vn-prev,
+body.reduce-motion .vn-board .btn-demo-play, body.reduce-motion .vn-board .btn-demo-reset {
+  transition-property: background-color, border-color, color, opacity !important;
+  transition-duration: 0.08s !important;
+  transition-timing-function: ease !important;
+}
+body.reduce-motion .vn-option:active, body.reduce-motion .vn-option:hover,
+body.reduce-motion .vn-next:hover, body.reduce-motion .vn-next:active, body.reduce-motion .vn-prev:active,
+body.reduce-motion .vn-finale-actions .btn:hover, body.reduce-motion .vn-board .btn-demo-play:active,
+body.reduce-motion .vn-board .btn-demo-reset:active { transform: none !important; }

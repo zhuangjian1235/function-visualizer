@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice"><defs>
+  <linearGradient id="wall" x2="1" y2="1"><stop stop-color="#0e1e2d"/><stop offset=".58" stop-color="#1c3447"/><stop offset="1" stop-color="#08131d"/></linearGradient>
+  <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#0a1830"/><stop offset=".7" stop-color="#334d68"/><stop offset="1" stop-color="#a28580"/></linearGradient>
+  <linearGradient id="floor"><stop stop-color="#142333"/><stop offset="1" stop-color="#060b11"/></linearGradient>
+  <radialGradient id="moon"><stop stop-color="#f4edcf" stop-opacity=".55"/><stop offset="1" stop-color="#c5d8e7" stop-opacity="0"/></radialGradient>
+  <radialGradient id="lamp"><stop stop-color="#ffe1a1" stop-opacity=".85"/><stop offset=".45" stop-color="#ffbd6f" stop-opacity=".22"/><stop offset="1" stop-color="#ffb15c" stop-opacity="0"/></radialGradient>
+  <pattern id="stone" width="160" height="66" patternUnits="userSpaceOnUse"><path d="M0 66H160M80 0V66" stroke="#b4d1de" stroke-opacity=".07" stroke-width="2"/></pattern>
+  <pattern id="grain" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r=".55" fill="#fff" opacity=".18"/><circle cx="12" cy="2" r=".35" fill="#fff" opacity=".12"/><circle cx="9" cy="12" r=".6" fill="#1b100a" opacity=".12"/><circle cx="16" cy="15" r=".4" fill="#fff" opacity=".12"/></pattern><radialGradient id="v" cx="50%" cy="46%" r="76%"><stop offset=".42" stop-color="#030910" stop-opacity="0"/><stop offset="1" stop-color="#030910" stop-opacity=".9"/></radialGradient></defs>
+  <rect width="1600" height="900" fill="url(#wall)"/><rect width="1600" height="720" fill="url(#stone)"/>
+  <rect x="0" y="720" width="1600" height="180" fill="url(#floor)"/><path d="M0 720H1600" stroke="#8bb2ca" stroke-opacity=".24" stroke-width="3"/>
+  <!-- 尖拱窗 -->
+  <g><path d="M84 716V338Q84 100 292 28Q500 100 500 338V716Z" fill="#07111a" stroke="#52788e" stroke-width="12"/><path d="M104 704V342Q104 122 292 52Q480 122 480 342V704Z" fill="url(#sky)"/><circle cx="370" cy="238" r="132" fill="url(#moon)"/><circle cx="370" cy="238" r="51" fill="#f3ecd0"/><g fill="#e3ecf0"><circle cx="588" cy="382" r="1.8" fill="#ffe9b0" opacity="0.79"/><circle cx="417" cy="363" r="2.0" fill="#ffe9b0" opacity="0.72"/><circle cx="417" cy="45" r="0.9" fill="#ffe9b0" opacity="0.32"/><circle cx="450" cy="224" r="2.3" fill="#ffe9b0" opacity="0.76"/><circle cx="674" cy="40" r="1.4" fill="#ffe9b0" opacity="0.40"/><circle cx="1366" cy="64" r="1.6" fill="#ffe9b0" opacity="0.73"/><circle cx="609" cy="211" r="1.5" fill="#ffe9b0" opacity="0.66"/><circle cx="1050" cy="64" r="1.7" fill="#ffe9b0" opacity="0.50"/><circle cx="122" cy="150" r="1.2" fill="#ffe9b0" opacity="0.75"/><circle cx="531" cy="226" r="0.7" fill="#ffe9b0" opacity="0.29"/><circle cx="1011" cy="314" r="2.4" fill="#ffe9b0" opacity="0.26"/><circle cx="952" cy="182" r="0.9" fill="#ffe9b0" opacity="0.76"/><circle cx="1282" cy="147" r="1.0" fill="#ffe9b0" opacity="0.58"/><circle cx="24" cy="311" r="1.0" fill="#ffe9b0" opacity="0.62"/><circle cx="123" cy="41" r="1.9" fill="#ffe9b0" opacity="0.56"/><circle cx="729" cy="215" r="1.8" fill="#ffe9b0" opacity="0.78"/><circle cx="756" cy="294" r="2.4" fill="#ffe9b0" opacity="0.29"/><circle cx="302" cy="327" r="1.9" fill="#ffe9b0" opacity="0.53"/><circle cx="1540" cy="310" r="0.8" fill="#ffe9b0" opacity="0.72"/><circle cx="1072" cy="144" r="2.3" fill="#ffe9b0" opacity="0.73"/><circle cx="954" cy="199" r="2.1" fill="#ffe9b0" opacity="0.47"/><circle cx="1580" cy="311" r="0.9" fill="#ffe9b0" opacity="0.76"/><circle cx="441" cy="101" r="1.9" fill="#ffe9b0" opacity="0.66"/><circle cx="1547" cy="258" r="1.7" fill="#ffe9b0" opacity="0.76"/><circle cx="316" cy="99" r="1.5" fill="#ffe9b0" opacity="0.71"/><circle cx="1528" cy="44" r="2.4" fill="#ffe9b0" opacity="0.45"/><circle cx="1548" cy="384" r="2.1" fill="#ffe9b0" opacity="0.66"/><circle cx="416" cy="273" r="2.1" fill="#ffe9b0" opacity="0.41"/></g><g fill="#142534"><path d="M104 704V588l80-54 43 23 50-42 53 47 62-59 88 82v119Z"/></g><g stroke="#142635" stroke-width="11"><path d="M292 60V704M104 340H480M104 530H480M186 136q0 570 0 570M394 136v570"/></g></g>
+  <!-- 右窗 -->
+  <g><path d="M606 716V286Q606 134 730 73Q854 134 854 286V716Z" fill="#07111a" stroke="#52788e" stroke-width="11"/><path d="M624 704V290Q624 152 730 95Q836 152 836 290V704Z" fill="url(#sky)" opacity=".88"/><circle cx="773" cy="208" r="30" fill="#e5e8d5" opacity=".7"/><g stroke="#132535" stroke-width="9"><path d="M730 100V704M624 338H836M624 512H836"/></g></g>
+  <!-- 挂灯 -->
+  <path d="M1060 0v100" stroke="#050a10" stroke-width="5"/><g transform="translate(1060 159)"><path d="M-102 0h204l-42-53h-120Z" fill="#3d5260"/><ellipse rx="103" ry="16" fill="#d3b881"/><circle cy="35" r="270" fill="url(#lamp)"/></g>
+  <!-- 冷光中的石板黑板 -->
+  <g transform="rotate(1 1094 400)"><rect x="824" y="249" width="625" height="374" rx="8" fill="#14232d"/><rect x="824" y="249" width="625" height="374" rx="8" fill="none" stroke="#52738b" stroke-width="12"/><rect x="840" y="265" width="593" height="342" rx="4" fill="#17313e"/></g>
+  <g stroke="#d6e8e7" opacity=".68" fill="none" stroke-linecap="round">
+    <path d="M904 458h440" stroke-width="3"/><path d="M976 526V363M892 488H1330" stroke-width="3"/>
+    <path d="M945 481c43-78 92-77 142 0" stroke-width="2.2" stroke-dasharray="7 8"/>
+    <path d="M1045 461v-30M1090 420v58M1045 431h45" stroke-width="2" opacity=".8"/>
+    <path d="M968 451q85-64 166-49t145 20" stroke-width="2.5" opacity=".65"/>
+    <g stroke-width="2.5"><path d="M1177 304q14-16 30 0t30 0 30 0 30 0"/><path d="M1190 352h143M1205 389h112M1228 422h86M1205 309v181M1262 352v52"/></g>
+    <g stroke-width="2" opacity=".46"><path d="M866 292h154M870 315h93M1250 531h155M1272 553h93"/></g>
+  </g>
+  <!-- 讲桌与半开的书 -->
+  <rect x="860" y="671" width="610" height="34" rx="5" fill="#47657a"/><path d="M890 705h548l27 195H863Z" fill="#0d1a24"/><path d="M887 765h562" stroke="#7fa1b3" opacity=".23" stroke-width="3"/>
+  <g transform="translate(985 648)" fill="#d8d3ba"><path d="M0 23Q55-10 112 14V84Q57 59 0 91Z"/><path d="M239 23Q184-10 127 14V84Q182 59 239 91Z"/></g>
+  <g transform="translate(985 648)" stroke="#78867d" stroke-width="2" opacity=".7" fill="none"><path d="M19 35q40-18 78 0M19 46q40-18 78 0M19 58q40-18 78 0M142 35q38-17 77-1M142 47q38-17 77-1M142 59q38-17 77-1"/></g>
+  <!-- 小桌灯 -->
+  <g transform="translate(1370 558)"><path d="M57 115V63" stroke="#c39b55" stroke-width="8"/><ellipse cx="57" cy="118" rx="49" ry="10" fill="#c09c58"/><path d="M-25 64Q57-20 139 64Z" fill="#1a3341" stroke="#c39b55" stroke-width="4"/><circle cx="57" cy="44" r="120" fill="url(#lamp)" opacity=".74"/></g>
+  <g opacity=".6" fill="#7c99a7" stroke="#07121a" stroke-width="3"><path d="M1130 180l17-103 17 103z"/><rect x="1143" y="178" width="8" height="38"/></g>
+  <rect width="1600" height="900" fill="url(#grain)"/><rect width="1600" height="900" fill="url(#v)"/>
+</svg>

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice"><defs>
+  <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#1f2733"/><stop offset=".42" stop-color="#7a4233"/><stop offset=".72" stop-color="#db8741"/><stop offset="1" stop-color="#f1c178"/></linearGradient>
+  <radialGradient id="sun"><stop stop-color="#ffe9b0" stop-opacity=".95"/><stop offset=".32" stop-color="#ffc56c" stop-opacity=".55"/><stop offset="1" stop-color="#ffb058" stop-opacity="0"/></radialGradient>
+  <linearGradient id="floor" x2="0" y2="1"><stop stop-color="#7a452c"/><stop offset="1" stop-color="#241511"/></linearGradient>
+  <linearGradient id="wall" x2="1" y2="1"><stop stop-color="#6f3b27"/><stop offset="1" stop-color="#3a211b"/></linearGradient>
+  <linearGradient id="door" x2="0" y2="1"><stop stop-color="#170f0d"/><stop offset="1" stop-color="#552a1d"/></linearGradient>
+  <pattern id="brick" width="112" height="58" patternUnits="userSpaceOnUse"><path d="M0 58H112M56 0V58" stroke="#e4a268" stroke-opacity=".24" stroke-width="2"/><path d="M0 2H112" stroke="#1b100d" stroke-opacity=".25" stroke-width="3"/></pattern>
+  <pattern id="zig" width="84" height="26" patternUnits="userSpaceOnUse"><path d="M0 24l14-18 14 18 14-18 14 18 14-18 14 18" fill="none" stroke="#f3cca0" stroke-width="3" opacity=".45"/></pattern>
+  <pattern id="grain" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r=".55" fill="#fff" opacity=".18"/><circle cx="12" cy="2" r=".35" fill="#fff" opacity=".12"/><circle cx="9" cy="12" r=".6" fill="#1b100a" opacity=".12"/><circle cx="16" cy="15" r=".4" fill="#fff" opacity=".12"/></pattern><radialGradient id="v" cx="50%" cy="46%" r="76%"><stop offset=".42" stop-color="#0c0806" stop-opacity="0"/><stop offset="1" stop-color="#0c0806" stop-opacity=".82"/></radialGradient></defs>
+  <rect width="1600" height="900" fill="url(#sky)"/>
+  <circle cx="1230" cy="295" r="310" fill="url(#sun)"/><circle cx="1230" cy="295" r="74" fill="#ffe4a3" opacity=".88"/>
+  <path d="M0 538 Q230 470 480 510 T910 480 T1320 510 T1600 470V680H0Z" fill="#432624" opacity=".8"/>
+  <!-- 远处的塔庙与民居 -->
+  <g fill="#3b2424" opacity=".8"><rect x="1130" y="450" width="300" height="240"/><rect x="1160" y="375" width="240" height="85"/><rect x="1200" y="310" width="160" height="75"/><rect x="1240" y="250" width="80" height="70"/><path d="M1260 250h40l-8-62h-24Z"/><path d="M1170 540h60v150h-60zM1295 510h45v180h-45z" fill="#211416" opacity=".55"/></g>
+  <g fill="#2f1c1c" opacity=".78"><path d="M0 530h180v-96h135v108h112v-70h142v250H0z"/><path d="M62 480h34v34H62zM300 503h38v39h-38zM40 580h44v60H40z" fill="#a5623b" opacity=".5"/></g>
+  <!-- 近景：砖墙拱门与柱子 -->
+  <rect x="0" y="0" width="1600" height="900" fill="url(#wall)" opacity=".27"/>
+  <rect x="0" y="0" width="1600" height="88" fill="#2b1714"/><rect x="0" y="88" width="1600" height="42" fill="#9d5a36"/><rect x="0" y="100" width="1600" height="24" fill="url(#zig)"/>
+  <g opacity=".9"><rect x="48" y="148" width="70" height="630" fill="#49271f"/><rect x="30" y="132" width="106" height="32" fill="#975a39"/><rect x="42" y="752" width="82" height="36" fill="#975a39"/><path d="M84 168v590" stroke="#e0a166" stroke-opacity=".25" stroke-width="5"/></g>
+  <g opacity=".92"><rect x="1470" y="148" width="74" height="630" fill="#40221c"/><rect x="1450" y="132" width="114" height="32" fill="#875032"/></g>
+  <path d="M1270 900V535Q1270 370 1410 360Q1550 370 1550 535V900Z" fill="#160e0d"/><path d="M1270 900V535Q1270 370 1410 360Q1550 370 1550 535" fill="none" stroke="#c1814d" stroke-width="18" opacity=".6"/>
+  <rect x="220" y="170" width="1040" height="480" fill="url(#brick)" opacity=".22"/>
+  <!-- 晾在梁上的灯与铜盘 -->
+  <g><path d="M1160 70v150M1040 100v190" stroke="#2a1815" stroke-width="4"/><circle cx="1160" cy="252" r="72" fill="#ffba67" opacity=".18"/><path d="M1132 238q28-40 56 0l10 38h-76z" fill="#df9a48"/><rect x="1153" y="274" width="14" height="18" fill="#8c4e2b"/></g>
+  <g opacity=".8"><ellipse cx="850" cy="246" rx="42" ry="33" fill="none" stroke="#e3b073" stroke-width="5"/><ellipse cx="850" cy="246" rx="25" ry="17" fill="#c78a55" opacity=".5"/></g>
+  <!-- 地面与陶罐、泥板剪影 -->
+  <path d="M0 710H1600V900H0Z" fill="url(#floor)"/><path d="M0 710H1600" stroke="#e7b177" stroke-opacity=".3" stroke-width="3"/>
+  <g opacity=".85"><path d="M138 711h185l52 189H72Z" fill="#5b3324"/><path d="M132 780h202" stroke="#d18d58" opacity=".25" stroke-width="4"/><ellipse cx="244" cy="780" rx="80" ry="25" fill="#341b17"/><path d="M215 770q0-85 15-130h28q15 45 15 130Z" fill="#8d5134"/></g>
+  <g transform="translate(1000 750) rotate(-7)" opacity=".96"><rect width="240" height="144" rx="22" fill="#b57e52"/><rect x="8" y="8" width="224" height="128" rx="18" fill="none" stroke="#e8ba88" stroke-opacity=".55" stroke-width="3"/><g stroke="#5f3b29" stroke-width="3" opacity=".7"><path d="M40 48h160M40 76h160M40 104h160M90 30v92M140 30v92M180 30v60"/></g></g>
+  <g opacity=".5" stroke="#240f0c" stroke-width="8" fill="none"><path d="M208 390v0"/></g>
+  <g fill="#1f160f" opacity=".74"><path d="M260 610q18-265-41-408 27 194-22 408Z"/><g transform="translate(190 200)"><path d="M36 60Q-30-20-112-38M36 60Q50-50-22-100M36 60Q100-40 170-50M36 60Q130 20 210 70M36 60Q-80 50-130 112M36 60Q80 110 70 176M36 60Q-30 130-18 186" fill="none" stroke="#1e2018" stroke-width="16" stroke-linecap="round"/></g></g>
+  <rect width="1600" height="900" fill="url(#grain)"/><rect width="1600" height="900" fill="url(#v)"/>
+</svg>

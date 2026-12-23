@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>随讲动画逐帧审片</title><link rel="icon" href="data:,">
+<link rel="stylesheet" href="../styles.css"><link rel="stylesheet" href="../story.css">
+<style>
+body{margin:0;padding:18px;background:#e9e0cf;font-family:var(--sans)}
+.review-head{display:flex;align-items:baseline;gap:14px;margin:0 0 12px;color:#3e3228}.review-head b{font-size:22px}.review-head span{font-size:13px}
+.review-grid{display:grid;grid-template-columns:repeat(var(--cols,2),minmax(0,1fr));gap:16px}
+.review-card{margin:0;border:1px solid #c7b18c;border-radius:6px;background:#fbf4e5;overflow:hidden;box-shadow:0 5px 16px rgba(50,30,10,.08)}
+.review-card .meta{display:flex;align-items:baseline;gap:10px;padding:8px 13px;background:#3c2c21;color:#f6e7cb;font-size:13px}.review-card .meta b{font-family:var(--mono);color:#f4c477}
+.review-card .readout{padding:7px 12px;background:#f0e5d2;color:#4d3b2d;font-size:12px;line-height:1.65}
+.review-card svg{display:block;width:100%;height:auto}
+</style></head><body>
+<div class="review-head"><b id="review-title"></b><span>同一 draw(v) 的确定性时间线 · 仅用于审片</span></div>
+<main class="review-grid" id="review-root"></main>
+<script src="../js/story-demos.js"></script>
+<script>
+(function(){
+  const q=new URLSearchParams(location.search), key=q.get('key')||'w1-square';
+  let times=(q.get('times')||'0,800,1800,3000').split(',').map(Number);
+  if(q.get('cols')) document.documentElement.style.setProperty('--cols',q.get('cols'));
+  document.getElementById('review-title').textContent=key+' · '+FMStoryDemos.duration(key)+' ms';
+  const root=document.getElementById('review-root');
+  root.innerHTML=times.map(t=>{ const f=FMStoryDemos.frame(key,t); return '<figure class="review-card"><div class="meta"><span>帧</span><b>'+String(t).padStart(5,'0')+' ms</b><span>'+Math.round(t/FMStoryDemos.duration(key)*100)+'%</span></div>'+f.svg+'<div class="readout">'+f.readout+'</div></figure>'; }).join('');
+})();
+</script></body></html>
