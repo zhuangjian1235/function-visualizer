@@ -56,6 +56,9 @@ try {
     await b.evaluate(`location.hash='#/window/${t.wid}'`);
     const loaded = b.cdp.once('Page.loadEventFired');
     await b.cdp.send('Page.reload'); await loaded; await b.sleep(300);
+    const predictGate = await b.evaluate(`(()=>{const s=document.querySelector('[data-predict-skip]');if(!s)return false;s.click();return true;})()`);
+    if (predictGate) { await pump(2); await b.sleep(30); await pump(2); }
+    check(`${t.key} 动画前出现可跳过的先猜再看，跳过后直接播放`, predictGate);
     const mounted = JSON.parse(await b.evaluate(`JSON.stringify({key:document.querySelector('[data-story-demo]')?.getAttribute('data-story-demo'),inBoard:!!document.querySelector('.vn-board.is-demo [data-story-slider]'),text:document.querySelector('[data-story-demo-play]')?.textContent||''})`));
     check(`${t.key} 在第 7 幕式的真实对白中替换了静态旁注`, mounted.key === t.key && mounted.inBoard && mounted.text.includes('停一停'), JSON.stringify(mounted));
     if (mounted.key !== t.key) continue;

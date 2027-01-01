@@ -149,7 +149,7 @@
           { text: '12/x', replyWho: 'chen', reply: '12 米是三条边的总长，不是面积。用除法会变成“另一边占总长的几分之几”，量纲也不对。' }
         ] },
       { type: 'line', who: 'xiaoman', visual: 'w7-garden', only: 'h1', text: '所以面积 A＝x(12−2x)。两条边都得是正数：x＞0，12−2x＞0，于是 0＜x＜6。' },
-      { type: 'line', who: 'chen', visual: 'w7-garden', only: 'h1', text: '这就是从现实里长出来的函数。接下来不必猜，让小满拖动 x，看面积随它怎样变。' },
+      { type: 'line', who: 'chen', visual: 'w7-garden', only: 'h1', text: '这就是从现实里长出来的函数。接下来让小满拖动 x，看面积随它怎样变。' },
       { type: 'demo', id: 'w7-demo-h1', demo: 'w7-garden', visual: 'w7-garden', only: 'h1',
         title: '随讲动画 · 把苗圃围到最大',
         prompt: '先看 x 自动从 0.5 走到 5.5，金色柱和“平面俯视图”同时变化；到 x＝3 时按暂停，再拖滑块重看。A(x)＝x(12−2x) 的最大面积在哪儿取到？' },
