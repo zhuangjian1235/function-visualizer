@@ -1,7 +1,7 @@
 # 变化与对应 · 函数思想史稿
 
 **以数学史为情景主线的函数概念互动学习史稿**  
-教学原型 **v3.5.1 + ARCS 学习体验**（入戏首页 · 全站剧场排版 · 七幕视觉小说 · 讲解卡 · 随堂小检 · 对白内随讲动画 · 顶栏重置进度）
+教学原型 **v3.6.0**（入戏首页 · 全站剧场排版 · 七幕视觉小说 · 讲解卡 · 随堂小检 · 对白内随讲动画 · 学习指南 / 教师指南小窗 · 顶栏重置进度）
 
 > 函数，不是一天发明的。
 
@@ -33,8 +33,21 @@
 
 ## 学习指南与老师怎么读
 
-- **学生 / 自学者**：可直接发给学生一份 10 页的 [学习指南 PDF](../函数思想史稿_学习指南_v3.5.1.pdf)（也可打开 [自包含 HTML](../函数思想史稿_学习指南_v3.5.1.html) 在浏览器里读或打印）。从入场路线、每幕怎么走、按钮都是做什么的，到证据册、成长卡、反思和「学习体验回声」都有说明；不必先学完再看。
-- **教师**：网页里的「教师指南」已同步成九节：五步学习链、行为与认知理论的实际用法、三档路线对照、七幕导览、课堂节奏、证据的读法、历史的边界、学习体验回声的读法与运行隐私。学习体验回声只作教学线索，不能当作能力分数或学习效果证明。
+- **学生 / 自学者**：从顶栏的「学习指南」打开一扇独立小窗，五节目录可以边读边跳到对应段落：怎么选路线、一幕怎样展开、怎样算学过、学得更深、常见疑问。想离线慢慢读或打印，也可打开 [完整版 PDF](docs/function-learning-guide-v3.6.0.pdf) 或 [书页版 HTML](docs/function-learning-guide-v3.6.0.html)（根目录也保留上一版 `函数思想史稿_学习指南_v3.5.1.*`）。
+- **教师**：顶栏「教师指南」不再整页跳转，而是在同一扇小窗里显示九节内容：五步学习链、行为与认知理论的实际用法、三档路线对照、七幕导览、课堂节奏、证据的读法、历史的边界、学习体验回声的读法与运行隐私。窗口内的证据册、概念图谱链接照常进入对应页面；旧书签 `#/guide` 也会打开首页上的同一扇小窗。学习体验回声只作教学线索，不能当作能力分数或学习效果证明。
+
+## v3.6.0 的改动：两个指南都装进小窗口
+
+- **入口在“七幕待启”左边。** 首页与内页顶栏都新增了「学习指南」「教师指南」两个按钮，紧挨进度胶囊左侧；原先导航里那个会整页跳转的「教师指南」文字退场。页脚的「学习指南」也直接打开阅读小窗。
+- **一扇可复用的原生 dialog。** 两本指南共用同一个带标题栏、关闭按钮和独立滚动区的 `<dialog>`：桌面端学习指南约 1080px、教师指南 1260px，手机端贴边铺开；打开时背景内容不可滚动、Esc / 关闭按钮 / 点遮罩都能关上，焦点回到刚才的入口。
+- **学生读得下去，老师查得到。** 学习指南小窗把 10 页 PDF 的内容重排成可搜索的五节网页阅读版，并保留完整 PDF / 书页版下载；教师指南保留原九节并让长表在桌面宽窗里完整展开，窄屏可横向浏览表内内容。打开的指南正文不写入学习记录，也不影响七幕进度。
+- **书签兼容。** 直接访问 `#/guide` 会在首页表面打开教师指南小窗；关闭后回到 `#/`。在窗口里点「学习证据册」「概念图谱」等站内链接，小窗自动关闭并进入目标页面。
+
+![顶栏上的学习指南与教师指南按钮，紧挨在七幕待启左侧](screenshots/guide-windows-home.png)
+
+![学习指南小窗：五节目录、窗内阅读，也可另开完整 PDF / HTML](screenshots/guide-windows-learn-desktop.png)
+
+![教师指南小窗：九节内容装进同一扇宽窗](screenshots/guide-windows-teacher-desktop.png)
 
 ## v3.5.1 的改动：把「重置进度」放到每一页的顶栏
 
@@ -228,7 +241,7 @@ v2 的「亲手验证台」是在故事之后另开一个操作区。v3 把它�
 - `#/`：封面、三条路径、七幕情景概览、教学法说明。
 - `#/window/w1` … `#/window/w7`：七幕视觉小说；随讲动画嵌在对应对白里，顶部幕次导航与底部“下一幕”可切换。
 - `#/map`：概念图谱——节点对应七幕情景与工坊证据，关联在两端都有掌握证据时点亮。
-- `#/guide`：教师指南——共同学习链、行为主义/认知主义分工、三档用法、时间建议与评价边界。
+- `#/guide`：兼容旧书签——在首页上打开「教师指南」小窗（顶栏的「教师指南」「学习指南」按钮不需要 URL，直接在当前页打开）。共同学习链、教学取舍、三档用法、时间建议与评价边界都在小窗里。
 - `#/report`：学习证据册——七幕进度、工坊掌握证据、反思札记、导出导入、减少动态效果与舒展字距偏好。
 - `#/assess/pre`、`#/assess/post`：可选前后测。
 - 封面和证据册保留真实的「跳到主要内容」键盘入口；按钮、选项、滑杆使用原生控件，可键盘操作。
@@ -245,6 +258,8 @@ function-manuscript/
 ├─ story-vn.css                  视觉小说舞台、布景/立绘、对白内随讲动画的样式
 ├─ home-stage.css                入戏首页：暗色舞台首屏、戏单、路线卡、七幕列表与响应式
 ├─ theatre-pages.css              全站内页：概念图谱、证据册、教师指南、前后测与七幕外壳的统一暗场排版
+├─ guide-window.css               学习指南 / 教师指南共用的顶栏入口、原生 dialog 小窗、网页阅读版与响应式
+├─ docs/                          随站离线的学习指南 PDF 与书页版 HTML（v3.6.0）
 ├─ js/
 │  ├─ content.js                 三档路径、七窗概念资料、工坊任务与前后测
 │  ├─ store.js                   本地记录、字段清洗（含 story.flowVersion）、JSON 导入导出、内存回退
@@ -259,6 +274,7 @@ function-manuscript/
 │  ├─ story-engine.js            逐拍视觉小说：已知 flowVersion:4；渲染对白/讲解卡/选择、内嵌动画、迁移旧拍与本地保存
 │  ├─ motivation.js              学习体验回声：12 句陈述自评、草稿/保存、ARCS 四维教师摘要 HTML
 │  ├─ growth-card.js             证据册“我的变化”成长叙事卡（只读派生）
+│  ├─ guide-window.js            学习指南窗内阅读版（五节目录、折叠问答、PDF/HTML 入口）
 │  ├─ labs.js / labs2.js / labs3.js / labs4.js   原七扇窗实验台（选做工坊展开时才挂载）
 ├─ art/                          原创矢量布景与人物立绘 (SVG)
 ├─ assets/favicon.svg            本地图标
@@ -271,7 +287,7 @@ function-manuscript/
 
 - 全部为经典 `<script defer>`，无模块跨源问题，`file://` 直开可用。路由使用 hash（`#/window/w1` 等），刷新保留当前幕与本地记录。
 - 剧本不是写死在引擎里：`FMStory.EPISODES[wN]` 保存共同幕数据与 `tracks.h1/review/uni` 的变体；`FMStoryApp.beatsOf()` 同一幕不同路径得到不同的拍数。旧 v2 的独立 `demo` 拍已折入对白内嵌动画，因此实际拍数为 **124 / 125 / 128**（含内嵌 `demos`）；每档 7 段主随讲动画（第 7 幕三档不同，共 9 个动画键）、20 个选择（13 道情境抉择含分支 + 7 道随堂小检），以及按路径不重复的 27 / 28 / 29 张讲解卡。保留结构可继续扩写新幕或换用不同教学版本。
-- 本地记录 schema 仍为 `function-manuscript.learning-record.v1`，`version` 升为 `3.5.1`、`FMStoryApp.version` 与 story 进度的 `flowVersion` 为 `4`；`story[wN] = {step, done, choices, demos, completedAt, flowVersion}`。旧记录可导入，旧版 story 进度若不是 flowVersion 4 会自动归零并立即写回（原有 `responses`、`reflections`、`assessments`、`prefs` 不破坏；本幕的 `choices` / `demos` 仍保留）。刷新后仍停在同一幕同一拍。
+- 本地记录 schema 仍为 `function-manuscript.learning-record.v1`，`version` 升为 `3.6.0`、`FMStoryApp.version` 与 story 进度的 `flowVersion` 为 `4`；`story[wN] = {step, done, choices, demos, completedAt, flowVersion}`。旧记录可导入，旧版 story 进度若不是 flowVersion 4 会自动归零并立即写回（原有 `responses`、`reflections`、`assessments`、`prefs` 不破坏；本幕的 `choices` / `demos` 仍保留）。刷新后仍停在同一幕同一拍。
 - 预期浏览器：较新的 Chromium / Edge 桌面或移动内核；已在 Windows 的 Edge Chromium 验证。Safari、Firefox 与旧版内核不在本轮自动验证范围。
 - 随讲动画的逐帧审片联系表由 `node tests/motion-review.mjs` 生成（仅开发用）。它不是视频编码产物；页面运行时只依赖原生 SVG 与 `requestAnimationFrame`，无需 ffmpeg、Playwright 或联网。
 
@@ -293,14 +309,15 @@ node tests/arcs-today.mjs
 node tests/arcs-reflection.mjs
 node tests/arcs-growth.mjs
 node tests/arcs-motivation.mjs
+node tests/guide-windows.mjs
 node tests/motion-review.mjs
 ```
 
-最近一次验证（v3.5.1，2027-01-02，Windows / Edge Chromium）：
+最近一次验证（v3.6.0，2027-01-02，Windows / Edge Chromium）：
 
 | 脚本 | 覆盖 | 结果 |
 | --- | --- | --- |
-| `tests/story-acceptance.mjs` | 封面新文案与三路径 → h1 第一幕逐拍：抉择先错后改选、对白内动画只嵌入一次且不计独立拍、滑块写入 `story.demos`、落幕与进度 1/7 → 选做工坊惰性挂载与不进步数 → 其余六幕逐一落幕（7/7）→ 刷新后仍 7/7 且 `flowVersion:4` → 证据册、导出 schema、图谱、前测、教师指南（讲解卡、10–15 分钟节奏，并验证不直接出现理论流派名称） → 切到大学衔接后确认、进度归零但旧记录仍在 → 三档拍数 124/125/128、每档 7 个内嵌动画与 20 个选择 → 顶栏重置按钮出现/禁用态、取消不丢数据、确认清空全部进度并回封面、保留阅读偏好、重新选路线再次启用 | **61 / 61 通过**，日志 `tests/story-acceptance.latest.log` |
+| `tests/story-acceptance.mjs` | 封面新文案与三路径 → h1 第一幕逐拍：抉择先错后改选、对白内动画只嵌入一次且不计独立拍、滑块写入 `story.demos`、落幕与进度 1/7 → 选做工坊惰性挂载与不进步数 → 其余六幕逐一落幕（7/7）→ 刷新后仍 7/7 且 `flowVersion:4` → 证据册、导出 schema、图谱、前测、教师指南（讲解卡、10–15 分钟节奏，并验证不直接出现理论流派名称） → 切到大学衔接后确认、进度归零但旧记录仍在 → 三档拍数 124/125/128、每档 7 个内嵌动画与 20 个选择 → 顶栏重置按钮出现/禁用态、取消不丢数据、确认清空全部进度并回封面、保留阅读偏好、重新选路线再次启用 | **62 / 62 通过**，日志 `tests/story-acceptance.latest.log` |
 | `tests/story-lessons.mjs` | 运行版本与 flowVersion:4；三档拍数与 27/28/29 张讲解卡、7 道随堂小检的字段完整性与路径隔离；原 `w1-b1` 分支仍在原位；旧 v3 进度归零写回且保留旧 choices；讲解卡渲染、aria-live、可继续；小检错答反馈、改选与 choices 保存；最长卡 1440px 首屏可读与 390px 无溢出；全程零错误 | **14 / 14 通过**，截图 `screenshots/lesson-w*.png`，日志 `tests/story-lessons.latest.log` |
 | `tests/story-tour.mjs` | 1440px 封面与七幕实拍渲染；七幕逐幕走到随讲动画与落幕；工坊展开；证据册与指南；390px 手机封面、七幕开幕、抉择、随讲动画、证据册/指南/图谱/前测无横向溢出；控制台/运行时/加载零错误 | **45 / 45 通过**，截图 `screenshots/story-*.png`，日志 `tests/story-tour.latest.log` |
 | `tests/home-theatre.mjs` | 首页专项：清空记录后的「七幕待启」状态、w3 暮色场景背景与墨绿夜色、七幕戏单和教学法新文案、旧版首页元素退场、1440px 无溢出；选路线 → 第 1 幕 → 返回首页续读条/当前路线卡/继续按钮 → 切换复习路线的状态同步 → 离开首页后样式卸载、再次返回恢复；390px 单列布局、锚点定位不被吸顶导航遮挡、全程零错误 | **20 / 20 通过**，截图 `screenshots/home-theatre-*.png`，日志 `tests/home-theatre.latest.log` |
@@ -311,6 +328,7 @@ node tests/motion-review.mjs
 | `tests/arcs-reflection.mjs` | 写作支架与四档自评：折叠提示不落盘、自评保存与刷新、白名单清洗、证据册显示、导出/重置/导入、移动端与打印、无错误 | **44 / 44 通过**，日志 `tests/arcs-reflection.latest.log` |
 | `tests/arcs-growth.mjs` | “我的变化”成长卡：无记录/只有前测/只有后测/前后测同分与升降分/四维对照/边界文案、不写 store、导出导入不变、390px 适配、打印隐藏、零错误 | **129 / 129 通过**，日志 `tests/arcs-growth.latest.log` |
 | `tests/arcs-motivation.mjs` | 学习体验回声专项：12 题 60 个原生单选的混排与可见/属性不泄维度；真实鼠标、方向键、部分作答草稿不落盘；保存、dirty 状态、清空确认与取消、刷新和导出导入；sanitize 白名单/旧四键/污染本机存储；教师摘要 HTML 的四维均值（部分作答不按 0）、逐题原文、边界说明、无脚本无外链；1440px 双列与 390px 单列、五个数字按钮一行可点；全程零错误 | **61 / 61 通过**，截图与示例摘要 `screenshots/arcs/`，日志 `tests/arcs-motivation.latest.log` |
+| `tests/guide-windows.mjs` | 学习指南 / 教师指南小窗专项：两个顶栏按钮位于七幕待启左侧、旧导航入口退场；学习指南五节 anchor、PDF/HTML 文档存在；教师指南九节及 1260px 宽窗无表内横向溢出；Esc / 遮罩关闭、焦点归还、滚动锁、小窗内 SPA 跳转、旧 `#/guide` 书签与清理竞态、390px 手机阅读与滚动，全程零错误 | **22 / 22 通过**，截图 `screenshots/guide-windows-*.png`，日志 `tests/guide-windows.latest.log` |
 | `tests/motion-review.mjs` | 审片联系表生成：9 张图 × 每段 5–7 个关键时刻；用同一确定性 `frame(key,t)`，不启动视频编码器 | 生成 `screenshots/motion-review/*.png`，用于人眼逐帧审片 |
 
 测试会在一次运行里走完多幕；答案键采用固定种子轮换，因此自动点击依据 `FMStory` 数据和选项正确性而非字母位置。测试脚本只读取公开运行数据。

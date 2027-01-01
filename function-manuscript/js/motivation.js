@@ -311,7 +311,7 @@
     <p><b>生成与隐私：</b>本文件由学生的浏览器在本机生成；没有登录、没有上传，也不包含姓名、学号或位置。未答的题保持空白，留白是有意的选择，不是扣分项。</p>
     <p><b>边界说明：</b>四个维度是分析视角，不是给学生贴的标签。若要与更多班级或时间点比较，请另行取得知情同意、使用随机或匿名汇总，并请课程教师结合课堂观察与学习证据解释。</p>
   </footer>
-  <div class="teacher-sign"><span>函数思想史稿 · 教学原型 v3.5.1 · 学习体验回声</span><span>摘要生成于 ${esc(generated)}</span></div>
+  <div class="teacher-sign"><span>函数思想史稿 · 教学原型 v${esc((window.FMContent && window.FMContent.VERSION) || '3.6.0')} · 学习体验回声</span><span>摘要生成于 ${esc(generated)}</span></div>
 </main>
 </body>
 </html>`;

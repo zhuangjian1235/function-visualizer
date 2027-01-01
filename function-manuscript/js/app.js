@@ -18,6 +18,9 @@
   let currentRoute = null;
   let selectedConceptId = 'change';
   let toastTimer = null;
+  let guideDialog = null;
+  let guideKind = '';
+  let guideLastFocus = null;
 
   function esc(v) {
     return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
@@ -125,6 +128,12 @@
   }
 
   /* ---------- 顶栏与页脚 ---------- */
+  function guideLaunchers() {
+    return `<div class="ot-guide-actions" role="group" aria-label="打开指南窗口">
+        <button class="ot-guide-btn" type="button" data-guide-open="learn" aria-haspopup="dialog" title="打开学习指南">学习指南</button>
+        <button class="ot-guide-btn" type="button" data-guide-open="teacher" aria-haspopup="dialog" title="打开教师指南">教师指南</button>
+      </div>`;
+  }
   function topbar(route) {
     const track = trackNow(), rec = S.get();
     const done = storyDoneCount(track.id);
@@ -133,13 +142,13 @@
       ['home', '#/', '封面'],
       ['window', '#/window/' + rec.currentWindowId, '七幕'],
       ['map', '#/map', '概念图谱'],
-      ['report', '#/report', '证据册'],
-      ['guide', '#/guide', '教师指南']
+      ['report', '#/report', '证据册']
     ];
     const nowAria = `当前路线：${track.name}，已走完 ${done} 幕，共 7 幕 · 回到封面切换路线`;
     return `<header class="ot-head"><div class="ot-head-inner">
         <a class="ot-brand" href="#/" aria-label="函数思想史稿 · 返回封面"><span class="ot-brand-mark" aria-hidden="true">ƒ</span><span class="ot-brand-copy"><strong>函数思想史稿</strong><small>A STORY OF CHANGE &amp; CORRESPONDENCE</small></span></a>
         <nav class="ot-mainnav" aria-label="主导航">${nav.map(([k, href, label]) => `<a class="${active === k ? 'is-here' : ''}" href="${href}" ${active === k ? 'aria-current="page"' : ''}>${label}</a>`).join('')}</nav>
+        ${guideLaunchers()}
         <a class="ot-now" data-track="${track.id}" href="#/" aria-label="${esc(nowAria)}"><span class="ot-now-dot" aria-hidden="true"></span><span class="ot-now-label">${esc(track.name)}</span><span class="ot-now-prog" data-core-progress aria-label="七幕进度">${done}/7</span></a>
         ${resetProgressButton(rec)}
       </div></header>`;
@@ -147,7 +156,7 @@
   function footer() {
     return `<footer class="ot-footer"><div class="ot-footer-inner">
         <div class="ot-footer-brand"><span class="ot-brand-mark" aria-hidden="true">ƒ</span><div><strong>函数思想史稿</strong><p>把函数放回它出现的问题里：七个历史情景，配上对白、动画和可选的练习。</p></div></div>
-        <nav class="ot-footer-links" aria-label="页脚导航"><a href="#/">封面与路径</a><a href="#/map">概念图谱</a><a href="#/report">学习证据册</a><a href="#/guide">教师指南</a><a href="#/assess/pre">前测</a><a href="#/assess/post">后测</a></nav>
+        <nav class="ot-footer-links" aria-label="页脚导航"><a href="#/">封面与路径</a><a href="#/map">概念图谱</a><a href="#/report">学习证据册</a><a href="#/guide" data-guide-open="teacher">教师指南</a><a href="docs/function-learning-guide-v${esc(C.VERSION)}.pdf" target="_blank" rel="noopener" data-guide-open="learn">学习指南</a><a href="#/assess/pre">前测</a><a href="#/assess/post">后测</a></nav>
       </div><div class="ot-footer-base"><span>参照《普通高中数学课程标准（2017 年版 2025 年修订）》函数主题</span><span>教学原型 v${esc(C.VERSION)} · 离线运行 · 记录只存在本机</span></div></footer>`;
   }
 
@@ -201,13 +210,14 @@
     const track = trackNow();
     const done = storyDoneCount(track.id);
     const curW = WMAP[rec.currentWindowId] || WMAP.w1;
-    const nav = [['windows', '#windows', '七幕', true], ['map', '#/map', '概念图谱', false], ['report', '#/report', '证据册', false], ['guide', '#/guide', '教师指南', false]];
+    const nav = [['windows', '#windows', '七幕', true], ['map', '#/map', '概念图谱', false], ['report', '#/report', '证据册', false]];
     const nowHref = rec.started ? '#/window/' + rec.currentWindowId : '#paths';
     const nowLabel = !rec.started ? '七幕待启' : done >= 7 ? '七幕已走完' : track.name;
     const nowAria = !rec.started ? '七幕待启 · 前往选择学习路线' : `当前路线：${track.name}，已走完 ${done} 幕，共 7 幕 · 继续第 ${curW.num} 幕`;
     return `<header class="ot-head"><div class="ot-head-inner">
         <a class="ot-brand" href="#/" aria-label="函数思想史稿 · 回到首页"><span class="ot-brand-mark" aria-hidden="true">ƒ</span><span class="ot-brand-copy"><strong>函数思想史稿</strong><small>A STORY OF CHANGE &amp; CORRESPONDENCE</small></span></a>
         <nav class="ot-mainnav" aria-label="主导航">${nav.map(([key, href, label, here]) => `<a class="${here ? 'is-here' : ''}" href="${href}" ${here ? 'data-scroll-to="windows" aria-current="location"' : ''}>${label}</a>`).join('')}</nav>
+        ${guideLaunchers()}
         <a class="ot-now" data-track="${track.id}" href="${nowHref}" ${rec.started ? '' : 'data-scroll-to="paths"'} aria-label="${esc(nowAria)}"><span class="ot-now-dot" aria-hidden="true"></span><span class="ot-now-label">${esc(nowLabel)}</span><span class="ot-now-prog" data-core-progress ${rec.started ? '' : 'hidden'}>${done}/7</span></a>
         ${resetProgressButton(rec)}
       </div></header>`;
@@ -216,7 +226,7 @@
   function homeFooter() {
     return `<footer class="ot-footer"><div class="ot-footer-inner">
         <div class="ot-footer-brand"><span class="ot-brand-mark" aria-hidden="true">ƒ</span><div><strong>函数思想史稿</strong><p>把函数放回它出现的问题里：七个历史情景，配上对白、动画和可选的练习。</p></div></div>
-        <nav class="ot-footer-links" aria-label="页脚导航"><a href="#paths" data-scroll-to="paths">学习路线</a><a href="#windows" data-scroll-to="windows">七幕戏单</a><a href="#/map">概念图谱</a><a href="#/report">学习证据册</a><a href="#/guide">教师指南</a><a href="#/assess/pre">前测</a><a href="#/assess/post">后测</a></nav>
+        <nav class="ot-footer-links" aria-label="页脚导航"><a href="#paths" data-scroll-to="paths">学习路线</a><a href="#windows" data-scroll-to="windows">七幕戏单</a><a href="#/map">概念图谱</a><a href="#/report">学习证据册</a><a href="#/guide" data-guide-open="teacher">教师指南</a><a href="docs/function-learning-guide-v${esc(C.VERSION)}.pdf" target="_blank" rel="noopener" data-guide-open="learn">学习指南</a><a href="#/assess/pre">前测</a><a href="#/assess/post">后测</a></nav>
       </div><div class="ot-footer-base"><span>参照《普通高中数学课程标准（2017 年版 2025 年修订）》函数主题</span><span>教学原型 v${esc(C.VERSION)} · 离线运行 · 记录只存在本机</span></div></footer>`;
   }
 
@@ -261,7 +271,7 @@
     const primaryLabel = rec.started ? continueLabel : '挑一条路线，开始第一幕';
     const secondary = rec.started
       ? '<a class="ot-link" href="#paths" data-scroll-to="paths">换一条路线 <span aria-hidden="true">↓</span></a>'
-      : '<a class="ot-link" href="#/guide">先读教师指南 <span aria-hidden="true">↗</span></a>';
+      : '<a class="ot-link" href="#/guide" data-guide-open="teacher">先读教师指南 <span aria-hidden="true">↗</span></a>';
     const returning = rec.started ? `<div class="ot-returning"><div class="ot-returning-inner">
         <div><p class="ot-returning-kicker">上次读到</p><p class="ot-returning-title">${esc(track.name)}<span class="ot-sep" aria-hidden="true">/</span>第 ${esc(curW.num)} 幕 · ${esc(epTitle(curW))}</p></div>
         <div class="ot-returning-actions"><span>已走完 <b>${done}/7</b> 幕</span><a href="#/window/${rec.currentWindowId}">${continueLabel} <span aria-hidden="true">→</span></a><a href="#/report">学习证据册</a></div>
@@ -271,7 +281,7 @@
     const closingKicker = done >= 7 ? '回望' : '开场';
     const closingActions = rec.started
       ? `<a class="ot-btn ot-btn-primary" href="#/window/${rec.currentWindowId}">${primaryLabel} <span aria-hidden="true">→</span></a>${done >= 7 ? '<a class="ot-link" href="#/report">打开学习证据册 <span aria-hidden="true">↗</span></a>' : '<a class="ot-link" href="#paths" data-scroll-to="paths">换一条路线 <span aria-hidden="true">↑</span></a>'}`
-      : '<a class="ot-btn ot-btn-primary" href="#paths" data-scroll-to="paths">挑一条路线 <span aria-hidden="true">↓</span></a><a class="ot-link" href="#/guide">先读教师指南 <span aria-hidden="true">↗</span></a>';
+      : '<a class="ot-btn ot-btn-primary" href="#paths" data-scroll-to="paths">挑一条路线 <span aria-hidden="true">↓</span></a><a class="ot-link" href="#/guide" data-guide-open="teacher">先读教师指南 <span aria-hidden="true">↗</span></a>';
     return `<div class="home-theatre">` + homeTopbar(rec) + `<main id="main-content" tabindex="-1" class="ot-main">
       <section class="ot-hero" aria-labelledby="ot-title">
         <div class="ot-scene" data-home-scene aria-hidden="true"></div><div class="ot-wash" aria-hidden="true"></div><div class="ot-frame" aria-hidden="true"></div>
@@ -847,6 +857,118 @@
     </main>` + footer();
   }
 
+  /* ---------- 指南小窗口 ---------- */
+  function guideWindowKind(kind) {
+    return kind === 'learn'
+      ? { title: '学习指南', sub: 'FIELD GUIDE · 学生与自学者', glyph: '学' }
+      : { title: '教师指南', sub: "TEACHER'S NOTES · 排演手记", glyph: '师' };
+  }
+  function ensureGuideDialog() {
+    if (guideDialog) return guideDialog;
+    const d = document.createElement('dialog');
+    d.className = 'guide-window';
+    d.id = 'guide-window';
+    d.setAttribute('aria-labelledby', 'guide-window-title');
+    d.innerHTML = `<div class="guide-window-frame">
+        <header class="guide-window-chrome">
+          <span class="gw-glyph" aria-hidden="true" data-guide-glyph>师</span>
+          <div class="gw-heading"><strong class="gw-title" id="guide-window-title">指南</strong><span class="gw-sub" data-guide-sub></span></div>
+          <button type="button" class="gw-close" data-guide-close aria-label="关闭指南小窗"><span class="gw-close-word">关闭</span><span class="gw-key" aria-hidden="true">Esc</span><span class="gw-close-x" aria-hidden="true">×</span></button>
+        </header>
+        <div class="guide-window-scroll" tabindex="0" aria-label="指南正文">
+          <div class="guide-window-content" data-guide-content></div>
+        </div>
+      </div>`;
+    d.addEventListener('close', finishGuideClose);
+    d.addEventListener('click', ev => {
+      if (ev.target === d) { closeGuideWindow(true); return; }
+      const hit = ev.target instanceof Element ? ev.target.closest('[data-guide-close],[data-guide-jump]') : null;
+      if (!hit) return;
+      if (hit.hasAttribute('data-guide-close')) { ev.preventDefault(); closeGuideWindow(true); return; }
+      const dest = d.querySelector('#' + hit.dataset.guideJump);
+      if (dest) dest.scrollIntoView({ behavior: document.body.classList.contains('reduce-motion') ? 'auto' : 'smooth', block: 'start' });
+    });
+    document.body.appendChild(d);
+    guideDialog = d;
+    return d;
+  }
+  function finishGuideClose() {
+    if (!guideKind || !guideDialog) return;
+    const restore = guideLastFocus;
+    if (currentRoute && currentRoute.name === 'guide') {
+      // 兼容旧的 #/guide 书签：关闭窗口后回到首页，而不是再渲染一层普通指南页。
+      currentRoute = { name: 'home' };
+      try { history.replaceState(null, '', location.pathname + location.search + '#/'); } catch (e) { /* ignore */ }
+    }
+    guideKind = '';
+    if (guideDialog) guideDialog.removeAttribute('data-guide-kind');
+    document.documentElement.classList.remove('guide-window-locked');
+    document.body.style.paddingRight = '';
+    if (currentRoute && currentRoute.name === 'home') {
+      document.body.classList.remove('route-inner');
+      document.body.classList.add('route-home');
+    }
+    guideLastFocus = null;
+    if (restore && document.contains(restore) && typeof restore.focus === 'function') {
+      restore.focus({ preventScroll: true });
+    }
+  }
+  function closeGuideWindow(restoreFocus) {
+    if (!guideDialog || !guideDialog.open) return;
+    if (!restoreFocus) guideLastFocus = null;
+    guideDialog.close();
+    finishGuideClose();
+  }
+  function openGuideWindow(kind, opener) {
+    const d = ensureGuideDialog();
+    if (d.open) return;
+    kind = kind === 'learn' ? 'learn' : 'teacher';
+    const meta = guideWindowKind(kind);
+    guideKind = kind;
+    guideLastFocus = opener || (document.activeElement instanceof HTMLElement ? document.activeElement : null);
+    d.dataset.guideKind = kind;
+    d.querySelector('#guide-window-title').textContent = meta.title;
+    d.querySelector('[data-guide-sub]').textContent = meta.sub;
+    d.querySelector('[data-guide-glyph]').textContent = meta.glyph;
+    const content = d.querySelector('[data-guide-content]');
+    content.className = 'guide-window-content' + (kind === 'teacher' ? ' guide-page' : '');
+    if (kind === 'learn') {
+      content.innerHTML = typeof window.FMLearnGuideHTML === 'function'
+        ? window.FMLearnGuideHTML()
+        : '<div class="learn-guide"><div class="lg-hero"><p class="lg-kicker">FIELD GUIDE</p><h1>学习指南</h1><p class="lg-lead">学习指南暂时没有加载。请刷新页面，或稍后再试。</p></div></div>';
+    } else {
+      const tmp = document.createElement('div');
+      tmp.innerHTML = renderGuide();
+      const main = tmp.querySelector('#main-content');
+      content.innerHTML = main ? main.innerHTML : '<p>教师指南暂时没有加载，请刷新页面重试。</p>';
+    }
+    const scroller = d.querySelector('.guide-window-scroll');
+    scroller.setAttribute('aria-label', meta.title + '正文');
+    scroller.scrollTop = 0;
+    document.body.classList.remove('route-home');
+    document.body.classList.add('route-inner');
+    document.documentElement.classList.add('guide-window-locked');
+    const gap = window.innerWidth - document.documentElement.clientWidth;
+    if (gap > 0) document.body.style.paddingRight = gap + 'px';
+    d.showModal();
+    // 复用同一扇 dialog 时，关闭状态下的 scrollTop 赋值会被忽略；显示后须再归零。
+    scroller.scrollTop = 0;
+    const close = d.querySelector('.gw-close');
+    if (close) close.focus({ preventScroll: true });
+  }
+  document.addEventListener('click', ev => {
+    const opener = ev.target instanceof Element ? ev.target.closest('[data-guide-open]') : null;
+    if (!opener) return;
+    ev.preventDefault();
+    openGuideWindow(opener.dataset.guideOpen, opener);
+  });
+  document.addEventListener('click', ev => {
+    const link = ev.target instanceof Element ? ev.target.closest('.guide-window a[href^="#"]') : null;
+    if (!link) return;
+    const dest = new URL(link.getAttribute('href'), location.href);
+    if (dest.href === location.href) { ev.preventDefault(); closeGuideWindow(true); }
+  });
+
   /* ---------- 路由 ---------- */
   function parseHash() {
     let raw = location.hash.replace(/^#\/?/, '');
@@ -874,21 +996,30 @@
   function renderRoute(keepScroll, moveFocus) {
     destroyStory(); destroyLab(); applyPrefs();
     const route = parseHash(); currentRoute = route;
-    document.body.classList.toggle('route-home', route.name === 'home');
-    document.body.classList.toggle('route-inner', route.name !== 'home');
+    // 旧 #/guide 书签被接成首页上的教师指南小窗，关闭后留下首页。
+    const surface = route.name === 'guide' ? 'home' : route.name;
+    document.body.classList.toggle('route-home', surface === 'home');
+    document.body.classList.toggle('route-inner', surface !== 'home');
     document.body.dataset.view = route.name;
     const themeMeta = document.querySelector('meta[name="theme-color"]'); if (themeMeta) themeMeta.setAttribute('content', '#061411');
-    if (route.name === 'home') { root.innerHTML = renderHome(); bindHome(); }
+    if (surface === 'home') { root.innerHTML = renderHome(); bindHome(); }
     else if (route.name === 'window') { root.innerHTML = renderWindow(route.id); bindWindow(route.id); }
     else if (route.name === 'map') { root.innerHTML = renderMap(); bindMap(); }
     else if (route.name === 'report') { root.innerHTML = renderReport(); bindReport(); }
-    else if (route.name === 'guide') { root.innerHTML = renderGuide(); }
     else if (route.name === 'assess') { root.innerHTML = renderAssessment(route.kind); bindAssessment(route.kind); }
     document.title = titleFor(route);
     if (!keepScroll) window.scrollTo(0, 0);
+    if (route.name === 'guide') { openGuideWindow('teacher', null); return; }
     if (moveFocus) { const main = document.getElementById('main-content'); if (main) main.focus({ preventScroll: true }); }
   }
-  window.addEventListener('hashchange', () => renderRoute(false, true));
+  window.addEventListener('hashchange', () => {
+    if (guideDialog && guideDialog.open) {
+      // 让窗口的关闭恢复逻辑看到“即将去往”的页面，避免旧 #/guide 的清理逻辑覆盖新地址。
+      currentRoute = parseHash();
+      closeGuideWindow(false);
+    }
+    renderRoute(false, true);
+  });
   root.addEventListener('click', ev => {
     const btn = ev.target.closest ? ev.target.closest('[data-reset-progress]') : null;
     if (btn && !btn.disabled) resetLearningProgress();

@@ -28,7 +28,7 @@ try {
   await goTrack('h1');
 
   const runtime = JSON.parse(await b.evaluate(`JSON.stringify({app:FMStoryApp.version,lessons:FMStory.LESSONS_VERSION,content:FMContent.VERSION,story:FMStory.VERSION,script:!!document.querySelector('script[src="js/story-lessons.js"]')})`));
-  check('v3.5 运行版本、讲解包与引擎 flowVersion 一致为 4', runtime.app === 4 && runtime.lessons === '3.5.1' && runtime.content === '3.5.1' && runtime.story === '3.5.1' && runtime.script, JSON.stringify(runtime));
+  check('v3.6 运行版本、讲解包与引擎 flowVersion 一致为 4', runtime.app === 4 && runtime.lessons === '3.6.0' && runtime.content === '3.6.0' && runtime.story === '3.6.0' && runtime.script, JSON.stringify(runtime));
 
   const structure = JSON.parse(await b.evaluate(`(()=>{const out=[];for(const t of ['h1','review','uni']){let total=0,teach=0,step=0,branch=0,problems=[];const seen=new Set();for(const w of FMContent.WINDOWS){const a=FMStoryApp.beatsOf(FMStory.EPISODES[w.id],t);total+=a.length;for(const x of a){teach+=x.type==='teach'?1:0;step+=x.type==='choice'&&x.kind==='step'?1:0;branch+=x.type==='choice'&&x.kind!=='step'?1:0;if(x.type==='teach'&&(!x.title||!x.lead||!Array.isArray(x.steps)||x.steps.length<3||!x.steps.every(s=>s.label&&s.text)||!Array.isArray(x.formula)||!x.formula.length||!x.takeaway))problems.push(x.id);if(x.type==='choice'&&x.kind==='step'&&(x.options.length<3||x.options.filter(o=>o.correct).length!==1||x.options.some(o=>!o.reply)))problems.push(x.id);if(x.id){if(seen.has(x.id))problems.push('dup:'+x.id);seen.add(x.id);}}}out.push({t,total,teach,step,branch,problems});}return JSON.stringify(out);})()`));
   check('三档流程延长为 124 / 125 / 128 拍，且不删除任何原拍', structure.map(x => x.total).join(',') === '124,125,128' && structure.every(x => x.branch === 13), JSON.stringify(structure));

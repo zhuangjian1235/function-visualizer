@@ -1,4 +1,4 @@
-/* 《变化与对应》函数思想史稿 · 课程内容数据（无外部依赖） */
+﻿/* 《变化与对应》函数思想史稿 · 课程内容数据（无外部依赖） */
 (function () {
   'use strict';
 
@@ -1050,6 +1050,6 @@
   window.FMContent = {
     TRACKS, DIMENSIONS, WINDOWS, TASKS, ASSESSMENTS, CONCEPTS, LAB_META, SELF_CHECK_LEVELS,
     SCHEMA: 'function-manuscript.learning-record.v1',
-    VERSION: '3.5.1'
+    VERSION: '3.6.0'
   };
 })();
