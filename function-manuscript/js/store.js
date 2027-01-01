@@ -18,6 +18,7 @@
       started: false,
       responses: {},
       reflections: {},
+      reflectionSelfChecks: {},
       notes: '',
       assessments: { pre: blankAssessment(), post: blankAssessment() },
       labs: {},
@@ -60,6 +61,13 @@
     if (plainObject(raw.reflections)) {
       Object.keys(raw.reflections).slice(0, 120).forEach(k => {
         if (/^(h1|review|uni):w[1-7]:reflection$/.test(k)) out.reflections[k] = cleanString(raw.reflections[k], 8000);
+      });
+    }
+    // 回望自评：只接受固定的四档白名单，按反思键存放；旧记录没有此字段时保持为空。
+    const selfCheckIds = (C.SELF_CHECK_LEVELS || []).map(l => l && l.id).filter(id => typeof id === 'string');
+    if (plainObject(raw.reflectionSelfChecks)) {
+      Object.keys(raw.reflectionSelfChecks).slice(0, 120).forEach(k => {
+        if (/^(h1|review|uni):w[1-7]:reflection$/.test(k) && selfCheckIds.includes(raw.reflectionSelfChecks[k])) out.reflectionSelfChecks[k] = raw.reflectionSelfChecks[k];
       });
     }
     if (plainObject(raw.responses)) {

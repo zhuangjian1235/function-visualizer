@@ -1039,8 +1039,16 @@
     if (meta) { q.explain = meta[0]; q.returnTo = meta[1]; }
   })));
 
+  // 回望区可选的四档自评：只是给学习者的路标，不算分、不计入掌握。
+  const SELF_CHECK_LEVELS = [
+    { id: 'stuck', label: '还卡着', desc: '说不清，先记下疑问' },
+    { id: 'follow', label: '能跟下来', desc: '跟着例子能走一遍' },
+    { id: 'explain', label: '能自己解释', desc: '能说清过程与理由' },
+    { id: 'teach', label: '能教别人', desc: '能举例，也说清边界' }
+  ];
+
   window.FMContent = {
-    TRACKS, DIMENSIONS, WINDOWS, TASKS, ASSESSMENTS, CONCEPTS, LAB_META,
+    TRACKS, DIMENSIONS, WINDOWS, TASKS, ASSESSMENTS, CONCEPTS, LAB_META, SELF_CHECK_LEVELS,
     SCHEMA: 'function-manuscript.learning-record.v1',
     VERSION: '3.5.1'
   };

@@ -26,6 +26,8 @@
   function trackNow() { return C.TRACKS[S.get().trackId] || C.TRACKS.h1; }
   function fmtPct(n, d) { return d ? Math.round(n / d * 100) + '%' : '—'; }
   function nowISO() { return new Date().toISOString(); }
+  function selfCheckLevels() { return Array.isArray(C.SELF_CHECK_LEVELS) ? C.SELF_CHECK_LEVELS : []; }
+  function selfCheckLevel(id) { return selfCheckLevels().find(l => l.id === id) || null; }
 
   function applyPrefs() {
     const p = S.get().prefs || {};
@@ -90,15 +92,16 @@
   function hasAnyEvidence(trackId) {
     const rec = S.get(), st = calcStats(trackId);
     const refl = Object.keys(rec.reflections).some(k => k.startsWith(trackId + ':') && rec.reflections[k].trim().length > 0);
+    const selfCheck = Object.keys(rec.reflectionSelfChecks || {}).some(k => k.startsWith(trackId + ':') && !!selfCheckLevel(rec.reflectionSelfChecks[k]));
     const ass = ['pre', 'post'].some(k => Object.keys(rec.assessments[k].answers).some(id => id.startsWith(trackId + '-')));
     const story = C.WINDOWS.some(w => { const s = rec.story && rec.story[trackId + ':' + w.id]; return !!(s && (s.done || Number(s.step) > 0)); });
-    return st.attempts > 0 || st.hints > 0 || refl || ass || story;
+    return st.attempts > 0 || st.hints > 0 || refl || selfCheck || ass || story;
   }
   function storyDoneCount(trackId) { return window.FMStoryApp ? window.FMStoryApp.doneCount(trackId) : 0; }
   function hasLearningProgress(rec) {
     if (!rec) return false;
     if (rec.started || rec.currentWindowId !== 'w1' || String(rec.notes || '').trim()) return true;
-    return ['responses', 'reflections', 'labs', 'predictions', 'story'].some(k => Object.keys(rec[k] || {}).length > 0)
+    return ['responses', 'reflections', 'reflectionSelfChecks', 'labs', 'predictions', 'story'].some(k => Object.keys(rec[k] || {}).length > 0)
       || ['pre', 'post'].some(k => { const a = rec.assessments && rec.assessments[k]; return !!(a && (a.completedAt || Object.keys(a.answers || {}).length)); });
   }
   function resetProgressButton(rec) {
@@ -106,7 +109,7 @@
     return `<button class="ot-reset" type="button" data-reset-progress ${disabled ? 'disabled' : ''} title="${disabled ? '暂无学习进度' : '重置全部学习进度'}" aria-label="重置全部学习进度"><span aria-hidden="true">↺</span><span class="ot-reset-long">重置进度</span><span class="ot-reset-short">重置</span></button>`;
   }
   function resetLearningProgress() {
-    if (!window.confirm('确定重置全部学习进度吗？七幕进度、作答、前后测、反思与笔记都会清空，并从封面重新选择路线。阅读偏好会保留；建议先导出备份。此操作不可撤销。')) return;
+    if (!window.confirm('确定重置全部学习进度吗？七幕进度、作答、前后测、反思与自评、笔记都会清空，并从封面重新选择路线。阅读偏好会保留；建议先导出备份。此操作不可撤销。')) return;
     const prefs = Object.assign({ reduceMotion: false, dyslexic: false }, S.get().prefs || {});
     S.resetAll(); S.update(r => { r.prefs = prefs; }); applyPrefs();
     selectedConceptId = 'change';
@@ -481,6 +484,32 @@
       <nav class="window-pager" aria-label="切换窗口"><a class="pager-link prev" href="${prev ? '#/window/' + prev.id : '#/'}"><span>${prev ? '上一窗 · ' + esc(prev.num) : '回到封面'}</span><b>${prev ? esc(prev.title) : '函数思想史稿'}</b></a><a class="pager-link next" href="${next ? '#/window/' + next.id : '#/report'}"><span>${next ? '下一窗 · ' + esc(next.num) : '七窗走完'}</span><b>${next ? esc(next.title) : '查看学习证据册'}</b></a></nav>
     </main>` + footer();
   }
+  function reflectionScaffoldHtml() {
+    return `<details class="reflection-scaffold" data-reflection-scaffold>
+      <summary><span>写不出来？借三步搭个架子</span><span class="scaffold-hint">只说答案 → 能说过程 → 能说出理由和边界</span></summary>
+      <div class="scaffold-body">
+        <ol class="scaffold-steps">
+          <li><b>只说答案</b><span>先写下此刻的结论、公式或直觉，不必完整。</span></li>
+          <li><b>能说过程</b><span>它是怎样一步步得到的？把中间的变化说出来。</span></li>
+          <li><b>能说出理由和边界</b><span>为什么这一步成立？换一个参数或条件，还成立吗？</span></li>
+        </ol>
+        <p class="scaffold-prompts"><b>可以借这两个问题开头：</b>“这一窗里，哪一处改变了你原来的想法？” “如果换一个参数或条件，结论还成立吗？”</p>
+        <p class="scaffold-note">架子只是草稿纸：不会保存，也不替你评分。</p>
+      </div>
+    </details>`;
+  }
+  function selfCheckHtml(w, current) {
+    const cur = selfCheckLevel(current) ? current : '';
+    const levels = selfCheckLevels().map(l => `<label class="selfcheck-option"><input type="radio" name="selfcheck-${w.id}" value="${esc(l.id)}" data-selfcheck ${l.id === cur ? 'checked' : ''}><span><b>${esc(l.label)}</b><small>${esc(l.desc)}</small></span></label>`).join('');
+    return `<div class="reflection-selfcheck" data-reflection-selfcheck>
+      <fieldset class="selfcheck-fieldset" aria-describedby="selfcheck-note-${w.id}">
+        <legend class="selfcheck-title">我现在能做到 <span>· 可选</span></legend>
+        <p class="selfcheck-note" id="selfcheck-note-${w.id}">不算分，不计入掌握，只帮你看下一步。不选也可以写反思、继续主线。</p>
+        <div class="selfcheck-options">${levels}</div>
+      </fieldset>
+      <div class="selfcheck-foot"><button type="button" class="selfcheck-clear" data-selfcheck-clear ${cur ? '' : 'disabled'}>清除选择</button><p class="selfcheck-status" data-selfcheck-status role="status" aria-live="polite" aria-atomic="true"></p></div>
+    </div>`;
+  }
   function workshopHtml(w, track, tasks) {
     const rec = S.get(), reflKey = `${track.id}:${w.id}:reflection`, reflVal = rec.reflections[reflKey] || '';
     const meta = C.LAB_META[w.id];
@@ -492,7 +521,7 @@
         <section class="workshop-block" aria-labelledby="workshop-pred-${w.id}"><p class="marker-kicker">入景预测 · 不计分</p><h3 id="workshop-pred-${w.id}">先想一想，再看实验</h3><div class="prediction-panel" data-prediction-panel>${predictionHtml(w, track, w.predictions[track.id])}</div></section>
         <section class="workshop-block" aria-labelledby="workshop-tasks-${w.id}"><p class="marker-kicker">检验 · 即时反馈</p><h3 id="workshop-tasks-${w.id}">分层练习：把理由说清楚</h3><p class="workshop-lead">共 ${tasks.length} 题。首次答对且未用提示记为「独立掌握」；订正或在提示支持下答对记为「支持下掌握」。答错可以重试，提示按需展开。</p><div class="task-list">${tasks.map(t => taskCardHtml(t, rec.responses[t.id])).join('')}</div></section>
         <section class="workshop-block" aria-labelledby="workshop-anchor-${w.id}"><p class="marker-kicker">概念锚点</p><h3 id="workshop-anchor-${w.id}">把看见的，变成想到的</h3><div class="concept-card"><div class="concept-label">${esc(track.name)} · 第 ${esc(w.num)} 幕概念卡</div><p>${esc(w.cards[track.id])}</p><ol class="chain-list" aria-label="概念关系链">${w.cardChain.map((c, i) => `<li><span>${esc(c)}</span>${i < w.cardChain.length - 1 ? '<i aria-hidden="true">→</i>' : ''}</li>`).join('')}</ol></div></section>
-        <section class="workshop-block" aria-labelledby="workshop-reflect-${w.id}"><p class="marker-kicker">回望 · 用自己的话</p><h3 id="workshop-reflect-${w.id}">写下你的解释或仍困惑的问题</h3><div class="reflection-box"><label for="reflection-${w.id}">${esc(w.reflections[track.id])}</label><textarea id="reflection-${w.id}" data-reflection rows="5" maxlength="2000" placeholder="写下你的解释、一个仍困惑的问题，或一个生活中的例子…">${esc(reflVal)}</textarea><div class="reflection-foot"><span><i class="local-dot" aria-hidden="true"></i> 只保存在这台设备上，可随时回来修改</span><span><span data-reflection-count>${reflVal.length}</span> / 2000 字</span></div></div></section>
+        <section class="workshop-block" aria-labelledby="workshop-reflect-${w.id}"><p class="marker-kicker">回望 · 用自己的话</p><h3 id="workshop-reflect-${w.id}">写下你的解释或仍困惑的问题</h3><div class="reflection-box"><label for="reflection-${w.id}">${esc(w.reflections[track.id])}</label>${reflectionScaffoldHtml()}<textarea id="reflection-${w.id}" data-reflection rows="5" maxlength="2000" placeholder="写下你的解释、一个仍困惑的问题，或一个生活中的例子…">${esc(reflVal)}</textarea>${selfCheckHtml(w, (rec.reflectionSelfChecks || {})[reflKey])}<div class="reflection-foot"><span><i class="local-dot" aria-hidden="true"></i> 只保存在这台设备上，可随时回来修改</span><span><span data-reflection-count>${reflVal.length}</span> / 2000 字</span></div></div></section>
       </div>
     </details>`;
   }
@@ -589,6 +618,33 @@
           const c = root.querySelector('[data-reflection-count]'); if (c) c.textContent = String(ta.value.length);
         });
       }
+      const selfBox = root.querySelector('[data-reflection-selfcheck]');
+      if (selfBox) {
+        const key = `${track.id}:${wid}:reflection`;
+        const radios = Array.from(selfBox.querySelectorAll('[data-selfcheck]'));
+        const clearBtn = selfBox.querySelector('[data-selfcheck-clear]');
+        const status = selfBox.querySelector('[data-selfcheck-status]');
+        const save = value => {
+          S.update(r => {
+            if (!r.reflectionSelfChecks || typeof r.reflectionSelfChecks !== 'object') r.reflectionSelfChecks = {};
+            if (value) r.reflectionSelfChecks[key] = value; else delete r.reflectionSelfChecks[key];
+          });
+        };
+        radios.forEach(radio => radio.addEventListener('change', () => {
+          if (!radio.checked) return;
+          const level = selfCheckLevel(radio.value); if (!level) return;
+          save(level.id);
+          if (clearBtn) clearBtn.disabled = false;
+          if (status) status.textContent = `已记下：${level.label}。不算分，不计入掌握，只留给自己回看。`;
+        }));
+        if (clearBtn) clearBtn.addEventListener('click', () => {
+          save('');
+          const current = radios.find(r => r.checked); if (current) current.checked = false;
+          clearBtn.disabled = true;
+          if (status) status.textContent = '已清空自评，写下的反思仍在。';
+          if (radios[0]) radios[0].focus({ preventScroll: true });
+        });
+      }
     }
     const workshop = root.querySelector('[data-workshop]');
     if (workshop) {
@@ -677,12 +733,14 @@
     function statusOf(task) { const r = rec.responses[task.id]; if (!r) return ['未作答', 'st-pending']; if (r.mastery === 'independent' || r.mastery === 'supported') return statusMeta[r.mastery]; return r.attempts.length ? statusMeta.unsolved : ['未作答', 'st-pending']; }
     const storyDone = storyDoneCount(track.id);
     const episodeDone = w => !!(rec.story && rec.story[`${track.id}:${w.id}`] && rec.story[`${track.id}:${w.id}`].done);
+    const selfChecks = rec.reflectionSelfChecks || {};
     const rows = C.WINDOWS.map(w => {
       const tasks = C.TASKS[w.id][track.id], c = masteryCounts(w.id, track.id);
       const chips = tasks.map(t => { const s = statusOf(t); return `<a class="evidence-chip ${s[1]}" href="#/window/${w.id}" title="第 ${esc(w.num)} 窗 · ${esc(C.DIMENSIONS[t.dimension].label)}${t.dimension === 'observe' ? '（观景，不计核心）' : ''}"><span>${esc(C.DIMENSIONS[t.dimension].short)}</span>${s[0]}</a>`; }).join('');
       const hasRefl = (rec.reflections[`${track.id}:${w.id}:reflection`] || '').trim().length > 0;
+      const selfLevel = selfCheckLevel(selfChecks[`${track.id}:${w.id}:reflection`]);
       const ep = (window.FMStory && window.FMStory.EPISODES[w.id]) || {};
-      return `<div class="evidence-row ${track.observe.includes(w.id) ? 'is-observe' : ''}"><div class="evidence-window"><a href="#/window/${w.id}"><span class="ev-num">${esc(w.num)}</span><span><b>${esc(ep.title || w.title)}</b><small>${esc(w.shortEra)}</small></span></a><span class="ev-progress">${episodeDone(w) ? '已落幕' : '未落幕'} · 工坊 ${c.mastered}/${c.total}${track.observe.includes(w.id) ? ' · 观景' : ''}</span></div><div class="evidence-chips">${chips}</div><div class="evidence-refl">${hasRefl ? '<span class="refl-dot" title="已写反思">已写</span>' : '<span class="refl-dash">—</span>'}</div></div>`;
+      return `<div class="evidence-row ${track.observe.includes(w.id) ? 'is-observe' : ''}"><div class="evidence-window"><a href="#/window/${w.id}"><span class="ev-num">${esc(w.num)}</span><span><b>${esc(ep.title || w.title)}</b><small>${esc(w.shortEra)}</small></span></a><span class="ev-progress">${episodeDone(w) ? '已落幕' : '未落幕'} · 工坊 ${c.mastered}/${c.total}${track.observe.includes(w.id) ? ' · 观景' : ''}</span></div><div class="evidence-chips">${chips}</div><div class="evidence-refl">${hasRefl ? '<span class="refl-dot" title="已写反思">已写</span>' : selfLevel ? `<span class="refl-dot is-self" title="只留下自评：${esc(selfLevel.label)}">自评</span>` : '<span class="refl-dash">—</span>'}</div></div>`;
     }).join('');
     const dimCards = DIM_KEYS.map(k => {
       const d = C.DIMENSIONS[k], s = st.dims[k]; if (k === 'observe' && s.total === 0) return '';
@@ -694,7 +752,10 @@
       const ep = (window.FMStory && window.FMStory.EPISODES[w.id]) || {};
       return `<a class="next-task" href="#/window/${w.id}"><span class="next-window">第 ${esc(w.num)} 幕 · ${esc(ep.title || w.title)}</span><span class="next-prompt">${esc(ep.tagline || w.focus[track.id])}</span><span class="next-status st-pending">继续听这一幕 <i aria-hidden="true">→</i></span></a>`;
     }).join('');
-    const reflections = C.WINDOWS.map(w => ({ w, text: (rec.reflections[`${track.id}:${w.id}:reflection`] || '').trim() })).filter(x => x.text);
+    const reflections = C.WINDOWS.map(w => {
+      const key = `${track.id}:${w.id}:reflection`;
+      return { w, text: (rec.reflections[key] || '').trim(), level: selfCheckLevel(selfChecks[key]) };
+    }).filter(x => x.text || x.level);
     const assessLine = pre.done && post.done ? `<b>${pre.correct}</b> → <b>${post.correct}</b><small> / ${pre.total} 题，变化 ${post.correct - pre.correct >= 0 ? '+' : ''}${post.correct - pre.correct}</small>` : !pre.done && !post.done ? '尚未完成 <small>（可选）</small>' : pre.done ? `<b>${pre.correct}</b> / ${pre.total} <small>· 后测未完成</small>` : `<small>前测未完成 · 后测 ${post.correct}/${post.total}</small>`;
     const formDate = (() => { try { const d = new Date(rec.updatedAt); return isNaN(d) ? '' : d.toLocaleString('zh-CN', { hour12: false }); } catch (e) { return ''; } })();
     return topbar({ name: 'report' }) + `<main id="main-content" tabindex="-1" class="page report-page">
@@ -708,11 +769,11 @@
         <div class="stat-card"><span class="stat-label">前后测答对</span><strong class="stat-assess">${assessLine}</strong><span class="stat-sub"><a href="#/assess/pre">前测</a> · <a href="#/assess/post">后测</a> · 仅作对照参考</span></div>
       </section>
       <section class="report-section"><div class="section-head compact"><div><p class="eyebrow">A / 选做工坊 · 四个核心维度 + 观景</p><h2>工坊里的掌握证据</h2></div><div class="bar-legend"><span><i class="legend-dot ind"></i>独立掌握</span><span><i class="legend-dot sup"></i>支持下掌握</span></div></div><div class="report-dims">${dimCards}</div><p class="small-note">以下统计的是选做工坊中的分层任务，不计入上方七幕进度；未打开工坊、只听完故事，也完全可以。核心维度：对应与表示、性质与论证、变化与累积、建模与迁移。${track.observe.length ? '高一档的「观景直觉」来自第 3、6 幕的直觉题，不计入核心掌握率；愿你保留这份好奇。' : ''}</p></section>
-      <section class="report-section"><div class="section-head compact"><div><p class="eyebrow">B / 七幕情景与工坊证据总览</p><h2>每一幕，留下了什么</h2></div><p class="section-head-note">点任意一个证据标签，可以回到对应一幕再听一次，或展开工坊继续。</p></div><div class="evidence-table"><div class="evidence-head"><span>幕</span><span>情景与工坊证据</span><span>反思</span></div>${rows}</div></section>
+      <section class="report-section"><div class="section-head compact"><div><p class="eyebrow">B / 七幕情景与工坊证据总览</p><h2>每一幕，留下了什么</h2></div><p class="section-head-note">点任意一个证据标签，可以回到对应一幕再听一次，或展开工坊继续。</p></div><div class="evidence-scroll" role="region" aria-label="七幕情景与工坊证据总览" tabindex="0"><div class="evidence-table"><div class="evidence-head"><span>幕</span><span>情景与工坊证据</span><span>反思</span></div>${rows}</div></div></section>
       <section class="report-section next-section"><div class="section-head compact"><div><p class="eyebrow">C / 下一步</p><h2>不用从头再来，<br>只去下一幕想听的戏</h2></div></div>${remaining.length ? `<div class="next-list">${nextSteps}</div><p class="small-note">还有 ${remaining.length} 幕尚未落幕。先挑一幕离你此刻最近的戏；带着问题继续走，是完全正常的。若想巩固，也可以随时展开任一幕的选做工坊。</p>` : `<div class="all-done"><span aria-hidden="true">✓</span><div><b>七幕都已经落幕。</b><p>不妨回到概念图谱，把七个画面连成一张网；也可以继续打开选做工坊留下掌握证据、完成后测对照，或者只是重看一句曾让你停顿的对白。</p></div></div>`}</section>
       <section class="report-section"><div class="section-head compact"><div><p class="eyebrow">D / 前后测</p><h2>和先前的自己比一比</h2></div><div class="report-assess-links"><a class="btn btn-small ${pre.done ? '' : 'btn-primary'}" href="#/assess/pre">${pre.done ? '查看前测结果' : '去完成前测'}</a><a class="btn btn-small ${post.done ? '' : 'btn-primary'}" href="#/assess/post">${post.done ? '查看后测结果' : '去完成后测'}</a></div></div>
         <div class="assess-pair"><div class="assess-pair-card ${pre.done ? 'is-done' : ''}"><span>前测</span><strong>${pre.done ? pre.correct + ' / ' + pre.total : '未完成'}</strong><p>开始时的快照</p></div><span class="pair-arrow" aria-hidden="true">→</span><div class="assess-pair-card ${post.done ? 'is-done' : ''}"><span>后测</span><strong>${post.done ? post.correct + ' / ' + post.total : '未完成'}</strong><p>走过一段之后的对照</p></div><div class="assess-pair-note"><p>若两次都已完成，答对题数变化为 <b>${pre.done && post.done ? post.correct - pre.correct >= 0 ? '+' : '' : ''}${pre.done && post.done ? post.correct - pre.correct : '—'}</b>。前后测各有 4 题，分别指向四个维度；它们彼此平行，但没有经过标准化等值检验，不能把差值当作因果效应或能力标签。</p><p>建议同时回看：哪些题从“不确定”变成了“能说明理由”？哪一题仍值得回到选做工坊或对应的一幕再听一遍？</p></div></div></section>
-      <section class="report-section"><div class="section-head compact"><div><p class="eyebrow">E / 你的话</p><h2>反思原文</h2></div><p class="section-head-note">反思由你自愿写下，只保存在本机；不写也能完成全部任务。</p></div>${reflections.length ? `<div class="reflection-entries">${reflections.map(x => `<article class="reflection-entry"><div class="refl-title"><a href="#/window/${x.w.id}">第 ${esc(x.w.num)} 窗 · ${esc(x.w.title)}</a><span>${x.text.length} 字</span></div><blockquote>${esc(x.text)}</blockquote></article>`).join('')}</div>` : '<div class="empty-state"><b>还没有反思文字。</b><p>回到任意一窗，在最后的「回望」里写下你的解释、一个问题，或者一个现实中的例子。哪怕只有两三句话，也是理解发生过的证据。</p><a class="btn btn-small" href="#/window/' + rec.currentWindowId + '">回到第 ' + esc(WMAP[rec.currentWindowId].num) + ' 窗写一写</a></div>'}
+      <section class="report-section"><div class="section-head compact"><div><p class="eyebrow">E / 你的话</p><h2>反思原文</h2></div><p class="section-head-note">反思由你自愿写下，只保存在本机；自评只是给自己的路标，不算分、不计入掌握。不写也能完成全部任务。</p></div>${reflections.length ? `<div class="reflection-entries">${reflections.map(x => `<article class="reflection-entry" data-reflection-entry="${x.w.id}"><div class="refl-title"><a href="#/window/${x.w.id}">第 ${esc(x.w.num)} 窗 · ${esc(x.w.title)}</a><span>${x.text ? x.text.length + ' 字' : '仅自评'}</span></div>${x.level ? `<p class="refl-selfcheck"><span class="refl-selfcheck-tag">我的自评</span><span>我现在能做到 <b>${esc(x.level.label)}</b></span><small>${esc(x.level.desc)} · 不算分，不计入掌握</small></p>` : ''}${x.text ? `<blockquote>${esc(x.text)}</blockquote>` : '<p class="refl-only-note">还没有写下文字，只留下了此刻的自评。可以随时回到这一幕补写。</p>'}</article>`).join('')}</div>` : '<div class="empty-state"><b>还没有反思文字或自评。</b><p>回到任意一窗，在最后的「回望」里写下你的解释、一个问题，或者一个现实中的例子；也可以只选一个此刻的自评。哪怕只有两三句话，也是理解发生过的证据。</p><a class="btn btn-small" href="#/window/' + rec.currentWindowId + '">回到第 ' + esc(WMAP[rec.currentWindowId].num) + ' 窗写一写</a></div>'}
         <details class="notes-box"><summary>整段学习札记（可选）</summary><label class="sr-only" for="report-notes">整段学习札记</label><textarea id="report-notes" data-report-notes rows="4" maxlength="4000" placeholder="想把这条学习路上的发现、困惑或计划写在一起？">${esc(rec.notes || '')}</textarea><div class="reflection-foot"><span>自动保存在本机</span><span><span data-notes-count>${(rec.notes || '').length}</span> / 4000 字</span></div></details>
       </section>
       <section class="report-section manage-section no-print"><div class="section-head compact"><div><p class="eyebrow">F / 打开方式与数据</p><h2>阅读偏好与记录管理</h2></div></div><div class="manage-grid"><div class="pref-box"><h3>让页面更适合你</h3><p>偏好只影响这台设备上本页面的显示。</p><div class="pref-row"><div><b id="pref-reduce-title">减弱动态效果</b><small id="pref-reduce-note">减少过渡与闪烁；随讲演示会直接呈现结果，仍可拖动滑块或重播，工坊实验与答题不受影响。</small></div><button type="button" class="switch ${rec.prefs.reduceMotion ? 'is-on' : ''}" data-pref="reduceMotion" role="switch" aria-checked="${!!rec.prefs.reduceMotion}" aria-labelledby="pref-reduce-title pref-reduce-note"><span aria-hidden="true"></span></button></div><div class="pref-row"><div><b id="pref-space-title">更舒展的阅读字距</b><small id="pref-space-note">略微增大字距与行距，适合长时间读题。</small></div><button type="button" class="switch ${rec.prefs.dyslexic ? 'is-on' : ''}" data-pref="dyslexic" role="switch" aria-checked="${!!rec.prefs.dyslexic}" aria-labelledby="pref-space-title pref-space-note"><span aria-hidden="true"></span></button></div></div><div class="data-box"><h3>记录只在这台设备上</h3><p>不登录、不上传。换设备、清理浏览器或需要教师留档时，请先导出 JSON，再在新设备中导入。导入只接受本工具的记录格式，并会清除当前记录。</p><div class="data-actions"><button class="btn btn-small" type="button" data-export>导出记录 JSON</button><button class="btn btn-small btn-ghost danger" type="button" data-reset>清空并从封面重新开始</button></div></div></div></section>
