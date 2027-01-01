@@ -5,7 +5,7 @@
   'use strict';
   const S = window.FMStore, C = window.FMContent, E = window.FMStory, V = window.FMStoryVisuals, D = window.FMStoryDemos;
   const TRACK_IDS = ['h1', 'review', 'uni'];
-  const FLOW_VERSION = 3;
+  const FLOW_VERSION = 4;
   const DEMO_MAPS = new WeakMap();
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
   function storeKey(wid, trackId) { return trackId + ':' + wid; }
@@ -13,14 +13,22 @@
   function normalize(raw) {
     if (!raw || typeof raw !== 'object') return blank();
     const s = Object.assign(blank(), raw);
-    if (raw.flowVersion !== FLOW_VERSION) { s.step = 0; s.done = false; s.completedAt = null; }
+    if (raw.flowVersion !== FLOW_VERSION) { s.flowVersion = FLOW_VERSION; s.step = 0; s.done = false; s.completedAt = null; }
     if (!s.choices || typeof s.choices !== 'object') s.choices = {};
     if (!s.demos || typeof s.demos !== 'object') s.demos = {};
     return s;
   }
   function stateOf(wid, trackId) {
     const rec = S.get();
-    return normalize(rec.story && rec.story[storeKey(wid, trackId)]);
+    const key = storeKey(wid, trackId), raw = rec.story && rec.story[key];
+    if (raw && raw.flowVersion !== FLOW_VERSION) {
+      // 讲解流程升级后，旧拍号不再指代同一个位置：立刻把归零后的状态写回，
+      // 否则存储里残留的 done:true 会让顶栏 / 证据册把旧进度误算成新课已完成。
+      const migrated = normalize(raw);
+      S.update(r => { r.story = r.story || {}; r.story[key] = migrated; });
+      return migrated;
+    }
+    return normalize(raw);
   }
   function saveState(wid, trackId, mutate) {
     S.update(r => {
@@ -34,7 +42,7 @@
   }
   function doneCount(trackId) {
     const rec = S.get();
-    return C.WINDOWS.filter(w => rec.story && rec.story[storeKey(w.id, trackId)] && rec.story[storeKey(w.id, trackId)].done).length;
+    return C.WINDOWS.filter(w => normalize(rec.story && rec.story[storeKey(w.id, trackId)]).done).length;
   }
   function allowed(b, trackId) { return !b.only || (Array.isArray(b.only) ? b.only : [b.only]).includes(trackId); }
 
@@ -171,6 +179,21 @@
         dialogue = `${speakerBar(ep, beat.who)}
           <h2 class="sr-only" id="story-beat-heading" tabindex="-1">${esc(c.name)}的对白</h2>
           <p class="vn-prose ${isNarr ? 'is-narration' : ''}">${esc(beat.text)}</p>`;
+      } else if (beat.type === 'teach') {
+        const seen = lastSpeakers(beats, step); speakerId = seen[0] || null; listening = true;
+        const steps = Array.isArray(beat.steps) ? beat.steps : [];
+        const formulas = Array.isArray(beat.formula) ? beat.formula : (beat.formula ? [beat.formula] : []);
+        dialogue = `<div class="vn-teach" data-story-teach>
+          <div class="vn-teach-head"><span class="vn-teach-mark" aria-hidden="true">讲</span><div>
+            <p class="vn-teach-kicker">${esc(beat.kicker || '讲解卡 · 把这一步讲清楚')}</p>
+            <h2 id="story-beat-heading" tabindex="-1">${esc(beat.title)}</h2>
+          </div></div>
+          ${beat.lead ? `<p class="vn-teach-lead">${esc(beat.lead)}</p>` : ''}
+          ${steps.length ? `<ol class="vn-teach-steps">${steps.map((s, i) => `<li><span class="vn-teach-num" aria-hidden="true">${i + 1}</span><div><b>${esc(s.label)}</b><p>${esc(s.text)}</p></div></li>`).join('')}</ol>` : ''}
+          ${formulas.length ? `<div class="vn-teach-formula">${formulas.map(f => `<span>${esc(f)}</span>`).join('')}</div>` : ''}
+          ${beat.note ? `<p class="vn-teach-note">${esc(beat.note)}</p>` : ''}
+          ${beat.takeaway ? `<p class="vn-teach-takeaway"><span>这一步，先收住</span><b>${esc(beat.takeaway)}</b></p>` : ''}
+        </div>`;
       } else if (beat.type === 'choice') {
         const chosen = state.choices ? state.choices[beat.id] : undefined;
         const chosenIdx = Number.isInteger(chosen) ? chosen : -1;
@@ -190,8 +213,8 @@
           <p class="vn-choice-note">选一句最贴近你想法的回应，看看人物怎么接话。不记分；也可以直接继续听讲。</p>`;
       }
 
-      const boardHtml = isFinale ? '' : `<aside class="vn-board ${demoBeat ? 'is-demo' : 'is-note'}" aria-label="${demoBeat ? '随讲动画' : '画境旁注'}">
-        <div class="vn-board-label"><span>${demoBeat ? '随讲动画 · 随对白自动播放' : '画境旁注'}</span><i aria-hidden="true"></i></div>
+      const boardHtml = isFinale ? '' : `<aside class="vn-board ${demoBeat ? 'is-demo' : 'is-note'}" aria-label="${demoBeat ? '随讲动画' : (beat.type === 'teach' ? '图解旁注' : '画境旁注')}">
+        <div class="vn-board-label"><span>${demoBeat ? '随讲动画 · 随对白自动播放' : (beat.type === 'teach' ? '图解旁注 · 配合讲解卡' : '画境旁注')}</span><i aria-hidden="true"></i></div>
         <div class="vn-board-body">${demoBeat ? '<div data-demo-mount class="vn-demo-mount"></div>' : `<div class="vn-static-art">${V.render(visualKey)}</div><p class="vn-board-caption">${esc(visualCaption(visualKey))}</p>`}</div>
       </aside>`;
       const seen = lastSpeakers(beats, step);
@@ -213,7 +236,7 @@
       </footer>`;
 
       root.innerHTML = `<div class="vn-shell ${isFinale ? 'is-finale' : ''}" data-story-window="${esc(wid)}" data-story-track="${esc(trackId)}" data-story-step="${step}">
-        <section class="vn-stage scene-${esc(wid)} ${isFinale ? 'has-finale' : ''} ${demoBeat ? 'has-live-demo' : ''}" aria-label="第 ${esc(num)} 幕「${esc(ep.title)}」">
+        <section class="vn-stage scene-${esc(wid)} ${isFinale ? 'has-finale' : ''} ${demoBeat ? 'has-live-demo' : ''} ${beat && beat.type === 'teach' ? 'has-lesson' : ''}" aria-label="第 ${esc(num)} 幕「${esc(ep.title)}」">
           <div class="vn-backdrop" aria-hidden="true"></div><div class="vn-shade" aria-hidden="true"></div>
           <header class="vn-scene-head">
             <div class="vn-scene-title"><p class="vn-kicker">数学史情景剧场 <span>·</span> 第 ${esc(num)} 幕</p><h1>${esc(ep.title)}</h1><p class="vn-tagline">${esc(ep.tagline)}</p></div>
@@ -223,8 +246,8 @@
           <div class="vn-deck ${isFinale ? 'is-solo' : ''}">
             ${boardHtml}
             <div class="vn-dialogue-wrap">
-              ${options.takeaway && !isFinale ? `<p class="vn-takeaway"><span>本路径的凝视点</span>${esc(options.takeaway)}</p>` : ''}
-              <section class="vn-dialogue ${isFinale ? 'is-finale' : ''}" aria-label="${isFinale ? '本幕小结' : '情景对白'}">
+              ${options.takeaway && !isFinale && beat && beat.type !== 'teach' ? `<p class="vn-takeaway"><span>本路径的凝视点</span>${esc(options.takeaway)}</p>` : ''}
+              <section class="vn-dialogue ${isFinale ? 'is-finale' : ''} ${beat && beat.type === 'teach' ? 'is-teach' : ''}" aria-label="${isFinale ? '本幕小结' : (beat && beat.type === 'teach' ? '知识讲解' : '情景对白')}">
                 ${dialogue}
               </section>
               ${allDone && !isFinale ? `<p class="vn-revisit">这一幕已落幕。你正在重看其中的一个片段。</p>` : ''}
@@ -242,6 +265,7 @@
       if (live) {
         if (isFinale) live.textContent = `第 ${num} 幕落幕：${ep.debrief.title}`;
         else if (beat.type === 'line') live.textContent = `${castOf(ep, beat.who).name}：${beat.text}`;
+        else if (beat.type === 'teach') live.textContent = `讲解：${beat.title}。${beat.lead || ''} ${beat.takeaway || ''}`;
         else {
           const chosen = state.choices && state.choices[beat.id];
           const ok = Number.isInteger(chosen) ? beat.options[chosen] : null;

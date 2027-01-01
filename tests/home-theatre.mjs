@@ -1,4 +1,4 @@
-// v3.4.0「入戏 · 七幕数学史剧场」首页专项验收：真实点击、返回续读、路线切换、移动端与旧页隔离。
+// v3.5.1「入戏 · 七幕数学史剧场」首页专项验收：真实点击、返回续读、路线切换、移动端与旧页隔离。
 import path from 'node:path';
 import { startStaticServer, launchBrowser, ROOT } from './browser-harness.mjs';
 

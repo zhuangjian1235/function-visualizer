@@ -139,10 +139,10 @@ try {
   const exported = await b.evaluate(`FMStore.exportText()`);
   let exportObj = null; try { exportObj = JSON.parse(exported); } catch (e) { /* checked next */ }
   check('学习记录仍可导出为 JSON', !!exportObj && Object.keys(exportObj.story || {}).length >= 7 && !!exportObj.responses);
-  check('导出的记录 schema 与 story.flowVersion=3 正确', !!exportObj && exportObj.schema === 'function-manuscript.learning-record.v1' && Object.values(exportObj.story).some(s => s.flowVersion === 3));
+  check('导出的记录 schema 与 story.flowVersion=4 正确', !!exportObj && exportObj.schema === 'function-manuscript.learning-record.v1' && Object.values(exportObj.story).some(s => s.flowVersion === 4));
   const afterReload = b.cdp.once('Page.loadEventFired');
   await b.cdp.send('Page.reload'); await afterReload; await b.sleep(300);
-  check('刷新页面后七幕情景进度仍为 7/7（flowVersion 经清洗后保留）', await b.evaluate(`(()=>{const r=FMStore.get();return r.story['h1:w7']?.flowVersion===3 && r.story['h1:w7']?.done===true && document.querySelector('[data-core-progress]')?.textContent==='7/7';})()`));
+  check('刷新页面后七幕情景进度仍为 7/7（flowVersion 经清洗后保留）', await b.evaluate(`(()=>{const r=FMStore.get();return r.story['h1:w7']?.flowVersion===4 && r.story['h1:w7']?.done===true && document.querySelector('[data-core-progress]')?.textContent==='7/7';})()`));
 
   await b.evaluate(`location.hash='#/map'`); await b.sleep(260);
   check('概念图谱渲染节点与详情', await b.evaluate(`document.querySelectorAll('[data-concept]').length >= 7 && !!document.querySelector('.map-detail')`));
@@ -151,8 +151,8 @@ try {
   check('前测路由与 4 题仍可用', await b.evaluate(`!!document.querySelector('.assess-head') && document.querySelectorAll('.assess-q').length === 4`));
   await b.evaluate(`location.hash='#/guide'`); await b.sleep(260);
   const guideText = await b.evaluate(`document.body.innerText`);
-  check('教师指南为第三版学习链（入景→对白与随讲动画→情境抉择→落幕→工坊）', guideText.includes('对白与随讲动画') && guideText.includes('情境抉择') && guideText.includes('选做工坊') && !guideText.includes('亲手验证'));
-  check('教师指南五步学习链与 6–10 分钟节奏说明已更新', await b.evaluate(`document.querySelectorAll('.guide-page .flow-step').length`) === 5 && guideText.includes('6–10 分钟一幕'));
+  check('教师指南为第三版学习链（入景→随讲动画与讲解卡→情境抉择→落幕→工坊）', guideText.includes('随讲动画与讲解卡') && guideText.includes('情境抉择') && guideText.includes('选做工坊') && !guideText.includes('亲手验证'));
+  check('教师指南五步学习链、讲解卡与 10–15 分钟节奏说明已更新', await b.evaluate(`document.querySelectorAll('.guide-page .flow-step').length`) === 5 && guideText.includes('讲解卡') && guideText.includes('10–15 分钟一幕'));
   check('教师指南不直接写行为主义、认知主义或英文流派标签', await b.evaluate(`(()=>{const t=document.querySelector('.guide-page').innerText;return !/行为主义|认知主义|BEHAVIORISM|COGNITIVISM/i.test(t) && t.includes('先让每一步走得动') && t.includes('再让新知识挂得上、带得走');})()`));
 
   await b.evaluate(`location.hash='#/'`); await b.sleep(260);
@@ -163,10 +163,23 @@ try {
   check('切换路径不丢失高一新学的七幕记录', s2.story['h1:w1']?.done === true && s2.story['h1:w7']?.done === true);
   check('大学衔接第 1 幕从第 0 拍开始', (s2.story['uni:w1']?.step || 0) === 0);
 
-  // 三档 × 七幕数据一致性：内嵌 demo 不是独立拍；v3 拍数 90/90/92，各 7 个随讲动画、13 个抉择。
+  // 三档 × 七幕数据一致性：内嵌 demo 不是独立拍；v3.5 拍数 124/125/128，各 7 个随讲动画、20 个抉择。
   const structure2 = await b.evaluate(`(()=>{const tracks=['h1','review','uni'];return JSON.stringify(tracks.map(t=>{let total=0,demos=0,choices=0,noDemoType=true;for(const w of FMContent.WINDOWS){const a=FMStoryApp.beatsOf(FMStory.EPISODES[w.id],t);total+=a.length;choices+=a.filter(b=>b.type==='choice').length;demos+=a.filter(b=>!!FMStoryApp.demoFor(FMStory.EPISODES[w.id],b,t)).length;if(a.some(b=>b.type==='demo'))noDemoType=false;}return {t,total,demos,choices,noDemoType};}));})()`).then(JSON.parse);
-  check('三档路径均有七幕、90/90/92 拍，beatsOf 中无独立 demo 拍', structure2.length === 3 && structure2.every(x => x.noDemoType) && structure2.map(x => x.total).join(',') === '90,90,92');
-  check('每档 7 个随讲动画全部内嵌、每档 13 个情境抉择', structure2.every(x => x.demos === 7 && x.choices === 13), JSON.stringify(structure2));
+  check('三档路径均有七幕、124/125/128 拍，beatsOf 中无独立 demo 拍', structure2.length === 3 && structure2.every(x => x.noDemoType) && structure2.map(x => x.total).join(',') === '124,125,128');
+  check('每档 7 个随讲动画全部内嵌、每档 20 个情境抉择', structure2.every(x => x.demos === 7 && x.choices === 20), JSON.stringify(structure2));
+
+  // v3.5.1 顶栏重置：有进度才启用；取消不丢数据；确认清空进度与笔记，保留阅读偏好。
+  await b.evaluate(`(()=>{FMStore.update(r=>{r.prefs.reduceMotion=true;r.prefs.dyslexic=true;r.notes='重置前的临时笔记';});})()`); await b.sleep(160);
+  const resetReady = JSON.parse(await b.evaluate(`JSON.stringify((()=>{const el=document.querySelector('header [data-reset-progress]');return {exists:!!el,disabled:el?.disabled,label:el?.getAttribute('aria-label')||'',text:el?.innerText||''};})())`));
+  check('有学习进度时顶栏出现可用的重置进度按钮', resetReady.exists && resetReady.disabled === false && resetReady.label.includes('重置') && resetReady.text.includes('重置'), JSON.stringify(resetReady));
+  const resetCancelled = JSON.parse(await b.evaluate(`JSON.stringify((()=>{window.__confirmText='';window.confirm=(m)=>{window.__confirmText=m;return false;};document.querySelector('header [data-reset-progress]').click();return {text:window.__confirmText,started:FMStore.get().started,story:Object.keys(FMStore.get().story).length,hash:location.hash};})())`));
+  check('取消重置会说明影响且不丢任何记录', resetCancelled.text.includes('确定重置全部学习进度') && resetCancelled.text.includes('阅读偏好会保留') && resetCancelled.started === true && resetCancelled.story > 0 && resetCancelled.hash === '#/window/w1', JSON.stringify(resetCancelled));
+  await b.evaluate(`(()=>{window.confirm=()=>true;document.querySelector('header [data-reset-progress]').click();})()`); await b.sleep(360);
+  const resetDone = JSON.parse(await b.evaluate(`JSON.stringify((()=>{const r=FMStore.get();return {hash:location.hash,started:r.started,track:r.trackId,story:Object.keys(r.story).length,responses:Object.keys(r.responses).length,labs:Object.keys(r.labs).length,notes:r.notes,prefs:r.prefs,disabled:document.querySelector('header [data-reset-progress]')?.disabled,home:document.body.classList.contains('route-home'),bodyReduce:document.body.classList.contains('reduce-motion'),toast:document.getElementById('fm-toast')?.textContent||''};})())`));
+  check('确认后重置全部学习进度、清空证据并回到封面', resetDone.hash === '#/' && resetDone.started === false && resetDone.track === 'h1' && resetDone.story === 0 && resetDone.responses === 0 && resetDone.labs === 0 && resetDone.notes === '' && resetDone.home === true && resetDone.disabled === true && resetDone.toast.includes('学习进度已重置'), JSON.stringify(resetDone));
+  check('重置进度保留减弱动态效果与舒展字距偏好', resetDone.prefs.reduceMotion === true && resetDone.prefs.dyslexic === true && resetDone.bodyReduce === true, JSON.stringify(resetDone.prefs));
+  await b.evaluate(`document.querySelector('[data-select-track="h1"]').click()`); await b.sleep(380);
+  check('重置后重新选路线，顶栏重置按钮再次启用', await b.evaluate(`(()=>{const el=document.querySelector('header [data-reset-progress]');return !!el&&!el.disabled&&FMStore.get().started===true&&location.hash==='#/window/w1';})()`));
   check('全程没有控制台/运行时/资源加载错误', b.errors.length === 0, JSON.stringify(b.errors.slice(0, 4)));
 } catch (e) {
   fail++; failures.push('未捕获异常'); console.log('FAIL  未捕获异常 — ' + (e.stack || e));

@@ -1042,6 +1042,6 @@
   window.FMContent = {
     TRACKS, DIMENSIONS, WINDOWS, TASKS, ASSESSMENTS, CONCEPTS, LAB_META,
     SCHEMA: 'function-manuscript.learning-record.v1',
-    VERSION: '3.4.0'
+    VERSION: '3.5.1'
   };
 })();

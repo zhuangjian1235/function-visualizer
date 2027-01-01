@@ -1,4 +1,4 @@
-// v3.4.0 便携性：本地资源、入戏首页场景、真实 Tab 跳转、file:// 双击直开（无需服务器）。
+// v3.5.1 便携性：本地资源、入戏首页场景、真实 Tab 跳转、file:// 双击直开（无需服务器）。
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';

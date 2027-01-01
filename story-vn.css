@@ -58,7 +58,8 @@
 .vn-scene-head h1 {
   margin: 8px 0 8px; color: #fff5e0;
   font-family: var(--serif); font-weight: 700;
-  font-size: clamp(2.45rem, 4.45vw, 4.05rem); line-height: 1.12; letter-spacing: 0.025em;
+  font-size: clamp(2.45rem, 4vw, 3.85rem); line-height: 1.12; letter-spacing: 0.025em;
+  text-wrap: balance;
   text-shadow: 0 3px 16px rgba(0, 0, 0, 0.36), 0 1px 0 rgba(0, 0, 0, 0.3);
 }
 .vn-tagline {
@@ -278,7 +279,42 @@
   background: #1d1712; color: #a9977f; font-size: 0.65rem; line-height: 1.65;
 }
 
+/* ---------- 讲解卡：先停一停，把“为什么”和“怎么来”讲清楚 ---------- */
+.vn-dialogue.is-teach { padding: 20px 25px 18px; }
+.vn-teach-head { display: flex; align-items: flex-start; gap: 11px; margin: 0 0 10px; }
+.vn-teach-mark {
+  display: grid; place-items: center; flex: 0 0 auto; width: 38px; height: 38px; margin-top: 1px;
+  border-radius: 50%; background: #2f5e50; color: #fff8e9;
+  font-family: var(--serif); font-size: 1.06rem; font-weight: 700; line-height: 1;
+  box-shadow: 0 2px 0 rgba(32, 52, 42, 0.16);
+}
+.vn-teach-kicker { margin: 1px 0 3px; color: #955c2d; font-size: 0.63rem; font-weight: 700; letter-spacing: 0.12em; line-height: 1.6; }
+.vn-teach-head h2 { margin: 0; color: #2e2218; font-family: var(--serif); font-size: clamp(1.28rem, 1.95vw, 1.55rem); line-height: 1.42; letter-spacing: 0.012em; text-wrap: balance; }
+.vn-teach-lead { margin: 0 0 11px; color: #49382a; font-size: 0.94rem; line-height: 1.83; }
+.vn-teach-steps { display: grid; gap: 9px; margin: 0; padding: 12px 0 0; border-top: 1px dotted #cbb696; list-style: none; }
+.vn-teach-steps li { display: flex; align-items: flex-start; gap: 10px; }
+.vn-teach-num {
+  display: grid; place-items: center; flex: 0 0 auto; width: 21px; height: 21px; margin-top: 2px;
+  border: 1px solid #cdae7d; border-radius: 50%; background: #f3e3c8; color: #7d552e;
+  font-size: 0.68rem; font-weight: 700; line-height: 1;
+}
+.vn-teach-steps b { display: block; margin: 0 0 1px; color: #2b4035; font-size: 0.91rem; font-weight: 700; line-height: 1.58; letter-spacing: 0.012em; }
+.vn-teach-steps p { margin: 0; color: #4b3a2b; font-size: 0.85rem; line-height: 1.8; overflow-wrap: anywhere; }
+.vn-teach-formula {
+  margin-top: 12px; padding: 9px 12px; border-left: 3px solid #3d7d6c; background: #eee5d1;
+  color: #173b34; font-family: var(--serif); font-size: 0.92rem; font-weight: 700; line-height: 1.72;
+  overflow-wrap: anywhere;
+}
+.vn-teach-formula span { display: block; }
+.vn-teach-note { margin: 10px 0 0; color: #6a4a2b; font-size: 0.81rem; line-height: 1.75; }
+.vn-teach-takeaway { margin: 12px 0 0; padding-top: 10px; border-top: 1px dotted #c9b18e; color: #2e2a21; font-family: var(--serif); font-size: 0.93rem; font-weight: 700; line-height: 1.74; }
+.vn-teach-takeaway span { display: block; margin-bottom: 2px; color: #8f5d2e; font-family: var(--sans); font-size: 0.61rem; font-weight: 700; letter-spacing: 0.12em; line-height: 1.6; }
+
 /* ---------- 中小屏：先看见人物和场景，再让画面与对白上下相对 ---------- */
+@media (min-width: 1001px) {
+  /* 讲解卡信息量更大：把上方留白收一点，长卡也能在一屏内从标题读到收束。 */
+  .vn-stage.has-lesson .vn-deck { padding-top: 68px; }
+}
 @media (max-width: 1120px) {
   .vn-scene-head { padding: 26px 28px 0; }
   .vn-deck { padding-left: 20px; padding-right: 20px; gap: 11px; }
@@ -350,6 +386,18 @@
   .vn-choice-prompt { font-size: 0.97rem; line-height: 1.85; }
   .vn-option { gap: 9px; padding: 9px 10px; font-size: 0.9rem; line-height: 1.65; }
   .vn-choice-note { font-size: 0.69rem; }
+  .vn-dialogue.is-teach { padding: 16px 15px 14px; }
+  .vn-teach-head { gap: 9px; margin-bottom: 9px; }
+  .vn-teach-mark { width: 33px; height: 33px; font-size: 0.95rem; }
+  .vn-teach-kicker { font-size: 0.59rem; letter-spacing: 0.08em; }
+  .vn-teach-head h2 { font-size: 1.26rem; line-height: 1.42; }
+  .vn-teach-lead { margin-bottom: 10px; font-size: 0.91rem; line-height: 1.8; }
+  .vn-teach-steps { gap: 9px; padding-top: 11px; }
+  .vn-teach-steps b { font-size: 0.89rem; }
+  .vn-teach-steps p { font-size: 0.85rem; line-height: 1.8; }
+  .vn-teach-formula { padding: 8px 10px; font-size: 0.86rem; }
+  .vn-teach-note { font-size: 0.8rem; }
+  .vn-teach-takeaway { font-size: 0.9rem; }
   .vn-dialogue.is-finale { padding: 18px 16px 16px; }
   .vn-finale-head { gap: 11px; }
   .finale-seal { width: 42px; height: 42px; font-size: 1.15rem; }

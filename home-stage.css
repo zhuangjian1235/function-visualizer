@@ -78,6 +78,18 @@ body.route-home {
 .ot-now[data-track="uni"] { --ot-now-color: #d0a9de; }
 .ot-now-prog { padding: 1px 5px; border-radius: 999px; background: rgba(247, 239, 218, .12); color: #ffe6b8; font-size: .69rem; letter-spacing: .02em; }
 .ot-now-prog[hidden] { display: none; }
+.ot-reset {
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px; flex-shrink: 0; white-space: nowrap;
+  min-height: 34px; padding: 6px 11px; border: 1px solid rgba(247, 226, 185, .18); border-radius: 999px;
+  background: transparent; color: rgba(247, 236, 213, .72); cursor: pointer;
+  font-family: inherit; font-size: .72rem; line-height: 1.2; letter-spacing: .06em;
+  transition: color .16s ease, border-color .16s ease, background .16s ease, transform .12s ease;
+}
+.ot-reset > span[aria-hidden] { font-size: .9rem; line-height: 1; translate: 0 -1px; }
+.ot-reset:hover:not(:disabled) { color: #fff4da; border-color: rgba(240, 183, 93, .55); background: rgba(240, 183, 93, .07); }
+.ot-reset:active:not(:disabled) { transform: scale(.97); }
+.ot-reset:disabled { opacity: .36; cursor: not-allowed; }
+.ot-reset-short { display: none; }
 
 /* ---------- 开场：整幅舞台 ---------- */
 .ot-hero {
@@ -349,16 +361,19 @@ body.reduce-motion .home-theatre *, body.reduce-motion .home-theatre *::before, 
   .ot-closing-inner { padding: 35px 32px; }
 }
 @media (max-width: 760px) {
-  .ot-head-inner { flex-wrap: wrap; gap: 0 10px; padding: 12px 18px 0; min-height: 0; }
-  .ot-brand { gap: 9px; }
+  .ot-head-inner { flex-wrap: wrap; gap: 0 6px; padding: 12px 18px 0; min-height: 0; }
+  .ot-brand { gap: 7px; }
   .ot-brand-mark { width: 36px; height: 36px; font-size: 22px; }
-  .ot-brand-copy strong { font-size: .96rem; letter-spacing: .06em; }
+  .ot-brand-copy strong { font-size: .9rem; letter-spacing: .03em; }
   .ot-mainnav { order: 3; width: 100%; margin: 8px 0 0; padding: 9px 0 7px; gap: 22px; border-top: 1px solid rgba(247, 226, 185, .11); font-size: .82rem; justify-content: flex-start; overflow-x: auto; }
   .ot-mainnav a { min-height: 30px; white-space: nowrap; }
   .ot-mainnav .is-here::after { bottom: 0; }
-  .ot-now { margin-left: auto; padding: 5px 9px; font-size: .69rem; gap: 6px; }
+  .ot-now { margin-left: auto; padding: 5px 7px; font-size: .68rem; gap: 5px; letter-spacing: .03em; }
   .ot-now-dot { width: 5px; height: 5px; box-shadow: 0 0 0 3px rgba(240, 183, 93, .13); }
-  .ot-now-prog { font-size: .65rem; }
+  .ot-now-prog { font-size: .64rem; padding: 1px 4px; }
+  .ot-reset { min-height: 30px; padding: 5px 7px; font-size: .67rem; gap: 3px; }
+  .ot-reset-long { display: none; }
+  .ot-reset-short { display: inline; }
   .ot-hero-inner { padding: 34px 21px 29px; gap: 27px; }
   .ot-frame { inset: 8px; }
   .ot-prelude { font-size: .76rem; letter-spacing: .1em; gap: 5px 10px; }
@@ -408,6 +423,9 @@ body.reduce-motion .home-theatre *, body.reduce-motion .home-theatre *::before, 
   .ot-footer-inner { padding: 28px 21px 18px; grid-template-columns: 1fr; gap: 19px; }
   .ot-footer-links { justify-content: flex-start; gap: 7px 17px; font-size: .77rem; }
   .ot-footer-base { padding: 13px 21px 18px; font-size: .7rem; }
+}
+@media (max-width: 340px) {
+  .ot-brand-copy { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ot-hero-copy > *, .ot-programme { animation: none; }

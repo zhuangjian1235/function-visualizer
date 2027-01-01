@@ -51,7 +51,7 @@ try {
     { track: 'uni', wid: 'w7', key: 'w7-drug', a: '12.00', max: 12 }
   ];
   for (const t of targets) {
-    const prep = await b.evaluate(`(()=>{const track=${JSON.stringify(t.track)},wid=${JSON.stringify(t.wid)},key=${JSON.stringify(t.key)};const E=FMStory.EPISODES[wid],beats=FMStoryApp.beatsOf(E,track);const i=beats.findIndex(x=>{const d=FMStoryApp.demoFor(E,x,track);return d&&d.demo===key;});if(i<0)return 'no-demo';FMStoryApp;const r=window.FMStore.get();if(!r)return 'no-record';r.trackId=track;r.story= r.story||{};r.story[track+':'+wid]={flowVersion:3,step:i,done:false,choices:{},demos:{},completedAt:null};r.currentWindowId=wid;window.FMStore.update(()=>{});return 'ok:'+i;})()`);
+    const prep = await b.evaluate(`(()=>{const track=${JSON.stringify(t.track)},wid=${JSON.stringify(t.wid)},key=${JSON.stringify(t.key)};const E=FMStory.EPISODES[wid],beats=FMStoryApp.beatsOf(E,track);const i=beats.findIndex(x=>{const d=FMStoryApp.demoFor(E,x,track);return d&&d.demo===key;});if(i<0)return 'no-demo';FMStoryApp;const r=window.FMStore.get();if(!r)return 'no-record';r.trackId=track;r.story= r.story||{};r.story[track+':'+wid]={flowVersion:4,step:i,done:false,choices:{},demos:{},completedAt:null};r.currentWindowId=wid;window.FMStore.update(()=>{});return 'ok:'+i;})()`);
     if (!prep.startsWith('ok:')) { check(`${t.key} 找到真实对白中的演示位置`, false, prep); continue; }
     await b.evaluate(`location.hash='#/window/${t.wid}'`);
     const loaded = b.cdp.once('Page.loadEventFired');

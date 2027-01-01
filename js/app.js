@@ -95,6 +95,24 @@
     return st.attempts > 0 || st.hints > 0 || refl || ass || story;
   }
   function storyDoneCount(trackId) { return window.FMStoryApp ? window.FMStoryApp.doneCount(trackId) : 0; }
+  function hasLearningProgress(rec) {
+    if (!rec) return false;
+    if (rec.started || rec.currentWindowId !== 'w1' || String(rec.notes || '').trim()) return true;
+    return ['responses', 'reflections', 'labs', 'predictions', 'story'].some(k => Object.keys(rec[k] || {}).length > 0)
+      || ['pre', 'post'].some(k => { const a = rec.assessments && rec.assessments[k]; return !!(a && (a.completedAt || Object.keys(a.answers || {}).length)); });
+  }
+  function resetProgressButton(rec) {
+    const disabled = !hasLearningProgress(rec);
+    return `<button class="ot-reset" type="button" data-reset-progress ${disabled ? 'disabled' : ''} title="${disabled ? '暂无学习进度' : '重置全部学习进度'}" aria-label="重置全部学习进度"><span aria-hidden="true">↺</span><span class="ot-reset-long">重置进度</span><span class="ot-reset-short">重置</span></button>`;
+  }
+  function resetLearningProgress() {
+    if (!window.confirm('确定重置全部学习进度吗？七幕进度、作答、前后测、反思与笔记都会清空，并从封面重新选择路线。阅读偏好会保留；建议先导出备份。此操作不可撤销。')) return;
+    const prefs = Object.assign({ reduceMotion: false, dyslexic: false }, S.get().prefs || {});
+    S.resetAll(); S.update(r => { r.prefs = prefs; }); applyPrefs();
+    selectedConceptId = 'change';
+    if (location.hash === '#/' || location.hash === '') renderRoute(); else location.hash = '#/';
+    toast('学习进度已重置，已从封面重新开始。阅读偏好已保留。', 'info');
+  }
 
   /* ---------- 顶栏与页脚 ---------- */
   function topbar(route) {
@@ -113,13 +131,14 @@
         <a class="ot-brand" href="#/" aria-label="函数思想史稿 · 返回封面"><span class="ot-brand-mark" aria-hidden="true">ƒ</span><span class="ot-brand-copy"><strong>函数思想史稿</strong><small>A STORY OF CHANGE &amp; CORRESPONDENCE</small></span></a>
         <nav class="ot-mainnav" aria-label="主导航">${nav.map(([k, href, label]) => `<a class="${active === k ? 'is-here' : ''}" href="${href}" ${active === k ? 'aria-current="page"' : ''}>${label}</a>`).join('')}</nav>
         <a class="ot-now" data-track="${track.id}" href="#/" aria-label="${esc(nowAria)}"><span class="ot-now-dot" aria-hidden="true"></span><span class="ot-now-label">${esc(track.name)}</span><span class="ot-now-prog" data-core-progress aria-label="七幕进度">${done}/7</span></a>
+        ${resetProgressButton(rec)}
       </div></header>`;
   }
   function footer() {
     return `<footer class="ot-footer"><div class="ot-footer-inner">
         <div class="ot-footer-brand"><span class="ot-brand-mark" aria-hidden="true">ƒ</span><div><strong>函数思想史稿</strong><p>把函数放回它出现的问题里：七个历史情景，配上对白、动画和可选的练习。</p></div></div>
         <nav class="ot-footer-links" aria-label="页脚导航"><a href="#/">封面与路径</a><a href="#/map">概念图谱</a><a href="#/report">学习证据册</a><a href="#/guide">教师指南</a><a href="#/assess/pre">前测</a><a href="#/assess/post">后测</a></nav>
-      </div><div class="ot-footer-base"><span>参照《普通高中数学课程标准（2017 年版 2020 年修订）》函数主题</span><span>教学原型 v${esc(C.VERSION)} · 离线运行 · 记录只存在本机</span></div></footer>`;
+      </div><div class="ot-footer-base"><span>参照《普通高中数学课程标准（2017 年版 2025 年修订）》函数主题</span><span>教学原型 v${esc(C.VERSION)} · 离线运行 · 记录只存在本机</span></div></footer>`;
   }
 
   /* ---------- 封面 · 入戏 ---------- */
@@ -180,6 +199,7 @@
         <a class="ot-brand" href="#/" aria-label="函数思想史稿 · 回到首页"><span class="ot-brand-mark" aria-hidden="true">ƒ</span><span class="ot-brand-copy"><strong>函数思想史稿</strong><small>A STORY OF CHANGE &amp; CORRESPONDENCE</small></span></a>
         <nav class="ot-mainnav" aria-label="主导航">${nav.map(([key, href, label, here]) => `<a class="${here ? 'is-here' : ''}" href="${href}" ${here ? 'data-scroll-to="windows" aria-current="location"' : ''}>${label}</a>`).join('')}</nav>
         <a class="ot-now" data-track="${track.id}" href="${nowHref}" ${rec.started ? '' : 'data-scroll-to="paths"'} aria-label="${esc(nowAria)}"><span class="ot-now-dot" aria-hidden="true"></span><span class="ot-now-label">${esc(nowLabel)}</span><span class="ot-now-prog" data-core-progress ${rec.started ? '' : 'hidden'}>${done}/7</span></a>
+        ${resetProgressButton(rec)}
       </div></header>`;
   }
 
@@ -187,7 +207,7 @@
     return `<footer class="ot-footer"><div class="ot-footer-inner">
         <div class="ot-footer-brand"><span class="ot-brand-mark" aria-hidden="true">ƒ</span><div><strong>函数思想史稿</strong><p>把函数放回它出现的问题里：七个历史情景，配上对白、动画和可选的练习。</p></div></div>
         <nav class="ot-footer-links" aria-label="页脚导航"><a href="#paths" data-scroll-to="paths">学习路线</a><a href="#windows" data-scroll-to="windows">七幕戏单</a><a href="#/map">概念图谱</a><a href="#/report">学习证据册</a><a href="#/guide">教师指南</a><a href="#/assess/pre">前测</a><a href="#/assess/post">后测</a></nav>
-      </div><div class="ot-footer-base"><span>参照《普通高中数学课程标准（2017 年版 2020 年修订）》函数主题</span><span>教学原型 v${esc(C.VERSION)} · 离线运行 · 记录只存在本机</span></div></footer>`;
+      </div><div class="ot-footer-base"><span>参照《普通高中数学课程标准（2017 年版 2025 年修订）》函数主题</span><span>教学原型 v${esc(C.VERSION)} · 离线运行 · 记录只存在本机</span></div></footer>`;
   }
 
   function renderHome() {
@@ -726,10 +746,7 @@
       const next = root.querySelector(`[data-pref="${key}"]`); if (next) next.focus({ preventScroll: true });
       toast(key === 'reduceMotion' ? (S.get().prefs[key] ? '已减弱动态效果。' : '已恢复常规动态效果。') : (S.get().prefs[key] ? '已开启更舒展的阅读字距。' : '已关闭舒展字距。'), 'info');
     }));
-    root.querySelectorAll('[data-reset]').forEach(b => b.addEventListener('click', () => {
-      if (!window.confirm('确定清空所有作答、提示、反思、前后测与实验设置，并从封面重新开始吗？建议先导出备份。此操作不可撤销。')) return;
-      S.resetAll(); selectedConceptId = 'change'; if (location.hash === '#/' || location.hash === '') renderRoute(); else location.hash = '#/'; toast('记录已清空，已从封面重新开始。', 'info');
-    }));
+    root.querySelectorAll('[data-reset]').forEach(b => b.addEventListener('click', resetLearningProgress));
     const notes = root.querySelector('[data-report-notes]');
     if (notes) notes.addEventListener('input', () => { const val = notes.value.slice(0, 4000); S.update(r => { r.notes = val; }); const c = root.querySelector('[data-notes-count]'); if (c) c.textContent = String(notes.value.length); });
   }
@@ -745,12 +762,12 @@
     }).join('');
     const winRows = C.WINDOWS.map(w => { const ep = eps[w.id] || {}; return `<tr><td><b>${esc(w.num)}</b></td><td>${esc(w.era)}</td><td><b>${esc(ep.title || w.title)}</b><small>${esc(ep.tagline || w.keyQuestion)}</small></td><td>${esc(C.LAB_META[w.id].title)}</td></tr>`; }).join('');
     return topbar({ name: 'guide' }) + `<main id="main-content" tabindex="-1" class="page guide-page">
-      <header class="page-head guide-head"><p class="eyebrow">TEACHER’S NOTES / 教师指南</p><h1>设计一节课，<br>先设计学生怎样想。</h1><p class="page-lead">这不是七段互不相干的数学史故事，而是七幕有年代、有人物、有冲突的情景剧场：先入景、听对白：人物说到哪里，画境里的随讲动画就演示到哪里；在转折处做一次情境抉择，再在落幕时概括，最后按需走进选做工坊。以下说明它的教学法依据、三档用法、时间建议与证据边界。</p><div class="guide-actions"><a class="btn btn-primary" href="#/report">打开学习证据册 <span aria-hidden="true">→</span></a><a class="btn" href="#/map">查看概念图谱</a><a class="btn btn-text" href="#/">回到封面选择路径</a></div></header>
-      <section class="guide-section"><div class="section-marker"><span>01</span><div><p class="marker-kicker">一条共同的学习链</p><h2>七幕剧场里，学习怎样发生</h2></div></div><div class="flow-steps"><div class="flow-step"><span>1</span><b>入景</b><p>从时代、地点、人物处境与一句对白进入，先产生“这里有一个问题值得问”。</p><small>先行组织者 · 情景认知</small></div><div class="flow-step"><span>2</span><b>对白与随讲动画</b><p>人物说到哪里，画境就演示到哪里：割线收拢、曲线平移、面积小条变细。动画内嵌在对白之间，可随时拖动滑块、暂停或重播，不单独占一拍。</p><small>叙事理解 · 多重表征 · 双编码</small></div><div class="flow-step"><span>3</span><b>情境抉择</b><p>在转折处先说出自己的判断；故事内的回应解释“为什么”，答错不扣分，可改选或跳过。</p><small>激活旧知 · 低风险试错 · 即时反馈</small></div><div class="flow-step"><span>4</span><b>落幕</b><p>用一张卡收束结论、关系链与下一幕引线，并区分历史材料与今天的定义。</p><small>概括 · 精加工 · 元认知</small></div><div class="flow-step"><span>5</span><b>选做工坊</b><p>想再练时，才展开实验台、旧日预测、分层任务、概念卡与反思；它留下证据，但从不锁住故事。</p><small>按需练习 · 提示渐隐 · 反思</small></div></div></section>
+      <header class="page-head guide-head"><p class="eyebrow">TEACHER’S NOTES / 教师指南</p><h1>设计一节课，<br>先设计学生怎样想。</h1><p class="page-lead">这不是七段互不相干的数学史故事，而是七幕有年代、有人物、有冲突的情景剧场：先入景、听对白，人物说到哪里，画境里的随讲动画就演示到哪里；遇到新概念，讲解卡把刚才看见的关系分三步说清，再用一道随堂小检试一次；在转折处做一次情境抉择，在落幕时概括，最后按需走进选做工坊。以下说明它的教学法依据、三档用法、时间建议与证据边界。</p><div class="guide-actions"><a class="btn btn-primary" href="#/report">打开学习证据册 <span aria-hidden="true">→</span></a><a class="btn" href="#/map">查看概念图谱</a><a class="btn btn-text" href="#/">回到封面选择路径</a></div></header>
+      <section class="guide-section"><div class="section-marker"><span>01</span><div><p class="marker-kicker">一条共同的学习链</p><h2>七幕剧场里，学习怎样发生</h2></div></div><div class="flow-steps"><div class="flow-step"><span>1</span><b>入景</b><p>从时代、地点、人物处境与一句对白进入，先产生“这里有一个问题值得问”。</p><small>先行组织者 · 情景认知</small></div><div class="flow-step"><span>2</span><b>随讲动画与讲解卡</b><p>人物说到哪里，画境就演示到哪里：割线收拢、曲线平移、面积小条变细。关键处停在一张“讲解卡”：先把画面里的关系分成三步说清，再给一条可带走的结论，紧接着用随堂小检试一次。</p><small>叙事理解 · 多重表征 · 精讲 · 小步反馈</small></div><div class="flow-step"><span>3</span><b>情境抉择</b><p>在转折处先说出自己的判断；故事内的回应解释“为什么”，答错不扣分，可改选或跳过。</p><small>激活旧知 · 低风险试错 · 即时反馈</small></div><div class="flow-step"><span>4</span><b>落幕</b><p>用一张卡收束结论、关系链与下一幕引线，并区分历史材料与今天的定义。</p><small>概括 · 精加工 · 元认知</small></div><div class="flow-step"><span>5</span><b>选做工坊</b><p>想再练时，才展开实验台、旧日预测、分层任务、概念卡与反思；它留下证据，但从不锁住故事。</p><small>按需练习 · 提示渐隐 · 反思</small></div></div></section>
       <section class="guide-section"><div class="section-marker"><span>02</span><div><p class="marker-kicker">教学取舍 · 把道理放进做法</p><h2>两件事一起做：步子走得动，知识留得下</h2></div></div><div class="theory-grid"><article class="theory-card behavior"><span class="theory-kicker">PRACTICE & FEEDBACK</span><h3>先让每一步走得动</h3><ul><li><b>小步子与积极反应：</b>一次只读一拍对白、回应一个问题或拖动一个参数；每一步都有清楚的下一步。</li><li><b>即时反馈与强化：</b>情境抉择后立刻给故事内的回应与理由；进入选做工坊后，每次提交立即显示正误与解释，首次独立正确得到明确肯定，订正后答对同样被承认。</li><li><b>提示渐隐与掌握学习：</b>工坊的每道核心题有两条可按需展开的递进提示，允许多次尝试；预测不计分，错后可以改选或在故事里继续听。</li></ul><p class="theory-note">注意：本工具不把学习者训练成只会点选项的“反应器”。故事中的回应要回到对白、画境与概念卡；建议教师追问“你为什么这样选、哪一句让你改主意”，并把理由写进反思。</p></article><article class="theory-card cognition"><span class="theory-kicker">MEANING & CONNECTION</span><h3>再让新知识挂得上、带得走</h3><ul><li><b>先行组织者与情景：</b>历史情景让人物把问题“问出来”，提供意义框架，再让对白间的随讲动画带出与直觉相冲突的证据。</li><li><b>多重表征与双编码：</b>同一主题借助情境画面、角色对白、参数动态、解析式与表格往返转译，避免“只有一条公式”的孤岛式记忆。</li><li><b>有意义学习与元认知：</b>每幕落幕卡与关系链帮助组织知识；概念图谱呈现联系；工坊反思写作让学生监控并表达自己的理解。</li></ul><p class="theory-note">注意：动画与好故事本身都不等于理解。请把“你看到了什么？为什么？换成别的参数还成立吗？”作为课堂追问。</p></article></div></section>
       <section class="guide-section"><div class="section-marker"><span>03</span><div><p class="marker-kicker">三档路径 · 同一张概念网</p><h2>按学习经验选择入口，而不是降低目标</h2></div></div><div class="table-scroll"><table class="guide-table track-table"><thead><tr><th>路径与对象</th><th>学习主线</th><th>微积分如何出现</th><th>证据关注点</th></tr></thead><tbody>${tracks}</tbody></table></div><p class="small-note">三档共享七幕历史情景与核心概念图，但任务的深度、数学要求与微积分定位不同。这里的“大学衔接”是高三到大学一年级的衔接入口，而不是完整微积分课程。</p></section>
       <section class="guide-section"><div class="section-marker"><span>04</span><div><p class="marker-kicker">七幕一览</p><h2>历史情境、驱动问题与可选工坊</h2></div></div><div class="table-scroll"><table class="guide-table window-table"><thead><tr><th>幕</th><th>时代</th><th>情境与驱动问题</th><th>可选工坊</th></tr></thead><tbody>${winRows}</tbody></table></div></section>
-      <section class="guide-section"><div class="section-marker"><span>05</span><div><p class="marker-kicker">课堂节奏建议</p><h2>一幕可以这样展开</h2></div></div><div class="lesson-timeline"><div><span>3–5′</span><b>入景与对白</b><p>先请学生读出人物、时间、地点和第一句冲突；不急着写定义或公式。</p></div><div><span>5–8′</span><b>对白里的随讲动画与情境抉择</b><p>动画出现时先停一停，问“你看到了什么变化？哪一句话解释了它？”再选一次回应并说理由；动画可回拖重看，答错也可以改选或继续听讲。</p></div><div><span>3–5′</span><b>落幕概括</b><p>回到落幕卡，请学生用自己的话复述一个关系，再指出历史材料与今日定义的边界。</p></div><div><span>10–15′</span><b>选做工坊（选做）</b><p>只挑与当前课时目标相关的一题或一个实验；先独立提交，答错再读反馈、按需展开提示并订正。</p></div><div><span>2–3′</span><b>反思与出口条</b><p>写一句“今天哪一幕改变了我的想法”；可展开工坊反思或到证据册重看。</p></div></div><p class="small-note">只听读七幕对白与随讲动画、参与情境抉择，约需 6–10 分钟一幕；加做全部选做工坊会更长，不建议在一节课内赶完七幕。可按路径说明用 3–4 课时做“全览 + 重点幕精学”，其余幕留作课后。前后测可放在第一课时前与最后一课时后，各 5–8 分钟，均为可选。</p></section>
+      <section class="guide-section"><div class="section-marker"><span>05</span><div><p class="marker-kicker">课堂节奏建议</p><h2>一幕可以这样展开</h2></div></div><div class="lesson-timeline"><div><span>3–5′</span><b>入景与对白</b><p>先请学生读出人物、时间、地点和第一句冲突；不急着写定义或公式。</p></div><div><span>8–12′</span><b>对白、随讲动画与讲解卡</b><p>动画出现时先停一停，问“你看到了什么变化？哪一句话解释了它？”遇到讲解卡就放慢：让学生先读标题、猜一猜，再逐条读三步；随堂小检先独立选，答错允许改选并说出为什么。</p></div><div><span>3–5′</span><b>落幕概括</b><p>回到落幕卡，请学生用自己的话复述一个关系，再指出历史材料与今日定义的边界。</p></div><div><span>10–15′</span><b>选做工坊（选做）</b><p>只挑与当前课时目标相关的一题或一个实验；先独立提交，答错再读反馈、按需展开提示并订正。</p></div><div><span>2–3′</span><b>反思与出口条</b><p>写一句“今天哪一幕改变了我的想法”；可展开工坊反思或到证据册重看。</p></div></div><p class="small-note">只听读七幕对白与随讲动画、参与随堂小检与情境抉择，约需 10–15 分钟一幕；加做全部选做工坊会更长，不建议在一节课内赶完七幕。可按路径说明用 3–4 课时做“全览 + 重点幕精学”，其余幕留作课后。前后测可放在第一课时前与最后一课时后，各 5–8 分钟，均为可选。</p></section>
       <section class="guide-section"><div class="section-marker"><span>06</span><div><p class="marker-kicker">评价即学习证据</p><h2>怎样读证据册，而不是给它“排名”</h2></div></div><div class="evidence-rules"><div><b>七幕进度</b><p>只有走到一幕的落幕页，该幕才算完成。顶栏与证据册的“/7”只跟随当前路径；可重看、可跳过回应，不会因为一次选错或没有拖动动画而卡住。</p></div><div><b>工坊 · 独立掌握</b><p>在选做工坊中首次提交即正确，且此前没有展开提示。</p></div><div><b>工坊 · 支持下掌握</b><p>先在提示下或订正后答对；同样是有价值的学习进步。工坊统计不改变七幕进度。</p></div><div><b>尝试 / 提示次数</b><p>原始作答历史保存在导出记录中；证据册显示累计尝试和提示展开次数，不作为扣分。</p></div><div><b>观景直觉</b><p>仅高一档第 3、6 幕工坊出现，不参与核心掌握率；记入尝试但不等同于导数掌握。</p></div><div><b>前后测与反思</b><p>前后测每档 4 题、四个维度各 1 题，前后平行但未做等值/信效度检验；反思原文是自愿书写的质性证据。</p></div></div></section>
       <section class="guide-section"><div class="section-marker"><span>07</span><div><p class="marker-kicker">数学史的严谨边界</p><h2>把历史讲活，但不把现代概念倒灌给古人</h2></div></div><div class="prose-box"><ul><li><b>戏剧改编不是史料原文：</b>角色对白、内心活动与拟想情节是为教学理解而写的现代改编；每幕的「参考资料」会标明史实依据，并把历史人物与虚构角色同台说清楚。</li><li><b>不把“前身”说成“发明”：</b>巴比伦的平方、倒数表与奥雷姆的图形化讨论，并不是现代函数定义；它们是用今日眼光回读的“工作前史”，落幕与史料提醒会明确这一点。</li><li><b>记号不等于概念：</b>笛卡尔用方程考察曲线，并不等于发明了今日的 f(x) 记号；欧拉、狄利克雷等关于函数定义的讨论，也不宜简化成“某一天某人发明了函数”。请和学生一起看：问题变了，定义为什么也要变？</li><li><b>历史是教学情景，不是编年考试范围：</b>不考查人名、年份的机械记忆。课堂评价应回到函数概念与数学思维本身。</li></ul></div></section>
       <section class="guide-section"><div class="section-marker"><span>08</span><div><p class="marker-kicker">运行与隐私</p><h2>无账号、无网络依赖、可带走的记录</h2></div></div><div class="tech-grid"><div><h3>运行</h3><p>双击本目录的 <code>index.html</code> 即可离线使用；不需要安装、构建或启动服务器。所有动画由原生 SVG 与 JavaScript 生成，字体采用系统字体。</p></div><div><h3>数据</h3><p>学习记录存在此浏览器的 <code>localStorage</code> 中，不上传。换设备、清理浏览器数据前请在证据册导出 JSON；导入会覆盖当前记录。若浏览器禁用本地存储，页面会提示且记录仅在本次打开有效。</p></div><div><h3>给研究者的说明</h3><p>本工具是教学原型，不采集后台分析数据。若要做教学研究，请另行取得知情同意，并说明可自愿选择是否导出记录；不要把“访问时长”或“点击次数”当作学习效果的替代指标。</p></div></div></section>
@@ -800,6 +817,10 @@
     if (moveFocus) { const main = document.getElementById('main-content'); if (main) main.focus({ preventScroll: true }); }
   }
   window.addEventListener('hashchange', () => renderRoute(false, true));
+  root.addEventListener('click', ev => {
+    const btn = ev.target.closest ? ev.target.closest('[data-reset-progress]') : null;
+    if (btn && !btn.disabled) resetLearningProgress();
+  });
   // 「跳到正文」只移动键盘焦点，不改变 hash；否则 SPA 会把 #main-content 当成未知路由。
   document.querySelectorAll('.skip-link').forEach(a => a.addEventListener('click', ev => {
     ev.preventDefault();

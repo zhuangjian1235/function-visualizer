@@ -3,7 +3,7 @@
    史料引文、转述与读史边界保留在每幕的“史料依据”折叠页。 */
 (function () {
   'use strict';
-  const F = window.FMStory = { VERSION: '3.4.0', EPISODES: {} };
+  const F = window.FMStory = { VERSION: '3.5.1', EPISODES: {} };
 
   /* ============================== 第 1 窗 ============================== */
   F.EPISODES.w1 = {

@@ -128,7 +128,7 @@
     if (plainObject(raw.story)) {
       Object.keys(raw.story).slice(0, 30).forEach(k => {
         if (!/^(h1|review|uni):w[1-7]$/.test(k) || !plainObject(raw.story[k])) return;
-        const src = raw.story[k], st = { flowVersion: src.flowVersion === 3 ? 3 : 0, step: 0, done: false, choices: {}, demos: {}, completedAt: null };
+        const src = raw.story[k], st = { flowVersion: src.flowVersion === 4 ? 4 : 0, step: 0, done: false, choices: {}, demos: {}, completedAt: null };
         st.step = Math.max(0, Math.min(80, Math.floor(Number(src.step) || 0)));
         st.done = src.done === true;
         st.completedAt = cleanString(src.completedAt, 40) || null;

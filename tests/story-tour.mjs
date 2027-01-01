@@ -86,7 +86,7 @@ try {
   check('证据册可显示七幕进度', /七幕情景进度[\s\S]*7\s*\/\s*7/.test(rtxt));
   await b.evaluate(`location.hash='#/guide'`); await b.sleep(280); await snap('story-guide.png');
   const gtxt = await b.evaluate(`document.body.innerText`);
-  check('教师指南已更新为对白与随讲动画学习链', gtxt.includes('对白与随讲动画') && gtxt.includes('选做工坊') && !gtxt.includes('亲手验证'));
+  check('教师指南已更新为随讲动画、讲解卡与随堂小检学习链', gtxt.includes('随讲动画与讲解卡') && gtxt.includes('随堂小检') && gtxt.includes('选做工坊') && !gtxt.includes('亲手验证'));
 
   // 手机 390px：封面、第 1 幕、抉择、随讲动画、工坊及主要页面，逐页检查横向溢出。
   await b.viewport(390, 868);
