@@ -249,6 +249,7 @@ body.route-inner .evidence-chip.st-retry { background: rgba(234, 153, 121, .11);
 body.route-inner .evidence-chips .no-task { color: var(--ot-quiet); }
 body.route-inner .evidence-refl { color: var(--ot-quiet); }
 body.route-inner .refl-dot { background: rgba(124, 196, 151, .12); border-color: rgba(148, 212, 167, .32); color: #b9e0c2; }
+body.route-inner .refl-dot.is-self { background: rgba(240, 183, 93, .11); border-color: rgba(240, 183, 93, .32); color: #f2d4a3; }
 body.route-inner .refl-dash { color: #738b81; }
 
 body.route-inner .next-list { gap: 9px; }
@@ -284,6 +285,11 @@ body.route-inner .refl-title a { color: var(--ot-gold); text-decoration: none; }
 body.route-inner .refl-title a:hover { color: var(--ot-gold-bright); text-decoration: underline; }
 body.route-inner .refl-title span { color: var(--ot-quiet); }
 body.route-inner .reflection-entry blockquote { color: var(--ot-cream); font-family: var(--serif); }
+body.route-inner .refl-selfcheck { color: var(--ot-cream-soft); }
+body.route-inner .refl-selfcheck-tag { background: rgba(240, 183, 93, .1); border-color: rgba(240, 183, 93, .32); color: var(--ot-gold); }
+body.route-inner .refl-selfcheck b { color: var(--ot-gold-bright); }
+body.route-inner .refl-selfcheck small { color: var(--ot-quiet); }
+body.route-inner .refl-only-note { color: var(--ot-quiet); }
 body.route-inner .empty-state { background: rgba(7, 25, 20, .5); border: 1px dashed var(--ot-line); border-radius: 6px; color: var(--ot-quiet); }
 body.route-inner .empty-state b { color: var(--ot-cream); }
 body.route-inner .notes-box { background: rgba(10, 32, 26, .76); border-color: var(--ot-line); border-radius: 6px; }
@@ -569,6 +575,19 @@ body.route-inner .workshop-body .concept-card { background: #2e2822; border-colo
 body.route-inner .workshop-body .concept-card .concept-label { color: #e0b77f; }
 body.route-inner .workshop-body .concept-card p, body.route-inner .workshop-body .concept-card b, body.route-inner .workshop-body .concept-card li { color: #f7eedb; }
 body.route-inner .workshop-body .concept-card .chain-list li span { border-color: rgba(255, 242, 218, .25); background: rgba(255, 255, 255, .05); }
+body.route-inner .workshop-body .scaffold-hint,
+body.route-inner .workshop-body .scaffold-note,
+body.route-inner .workshop-body .selfcheck-note,
+body.route-inner .workshop-body .selfcheck-title span,
+body.route-inner .workshop-body .selfcheck-option small,
+body.route-inner .workshop-body .selfcheck-status { color: var(--muted); }
+body.route-inner .workshop-body .selfcheck-title,
+body.route-inner .workshop-body .selfcheck-option b,
+body.route-inner .workshop-body .scaffold-steps li b,
+body.route-inner .workshop-body .scaffold-prompts b { color: var(--ink); }
+body.route-inner .workshop-body .selfcheck-option input:focus-visible,
+body.route-inner .workshop-body .selfcheck-clear:focus-visible,
+body.route-inner .workshop-body .reflection-scaffold > summary:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
 
 /* 章回切换：舞台两侧的下一幕牌 */
 body.route-inner .window-pager { gap: 13px; margin-top: 23px; }
