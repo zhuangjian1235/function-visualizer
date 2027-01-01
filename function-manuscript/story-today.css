@@ -1,0 +1,548 @@
+/* 《变化与对应》ARCS · Relevance —— 今天的一问（选读旁白）
+   与 story-vn.css 的深墨绿、暖金、奶油纸一致；入口默认只占台口右侧一枚轻按钮。
+   全部选择器以 .vn-today- / [data-today- 开头，不改动既有布局。 */
+
+.vn-today-entry {
+  width: 100%;
+  max-width: 322px;
+  pointer-events: auto;
+  font-family: var(--sans, "Noto Sans SC", "Microsoft YaHei", sans-serif);
+}
+
+.vn-today-open {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  min-height: 52px;
+  margin: 0;
+  padding: 7px 14px 7px 9px;
+  border: 1px solid rgba(239, 195, 128, 0.38);
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(255, 224, 164, 0.12), rgba(33, 47, 40, 0.72));
+  color: #fff3dd;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 180ms ease, border-color 180ms ease, box-shadow 180ms ease, transform 180ms var(--ease-out-strong, cubic-bezier(0.23, 1, 0.32, 1));
+}
+
+.vn-today-open:hover {
+  border-color: rgba(255, 224, 164, 0.75);
+  background: linear-gradient(135deg, rgba(255, 224, 164, 0.2), rgba(33, 47, 40, 0.86));
+}
+
+.vn-today-open:active {
+  transform: translateY(1px) scale(0.99);
+}
+
+.vn-today-open:focus-visible,
+.vn-today-x:focus-visible,
+.vn-today-back:focus-visible,
+.vn-today-hint summary:focus-visible {
+  outline: 3px solid #ffe0a4;
+  outline-offset: 3px;
+}
+
+.vn-today-open-seal {
+  flex: 0 0 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(239, 195, 128, 0.65);
+  border-radius: 50%;
+  background: rgba(191, 114, 47, 0.28);
+  color: #ffe0a4;
+  font-family: var(--serif, "Noto Serif SC", "Songti SC", serif);
+  font-size: 0.98rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.vn-today-open-copy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.vn-today-open-kicker {
+  color: #efc380;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  line-height: 1.2;
+}
+
+.vn-today-open-label {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  color: #fff3dd;
+  font-size: 0.86rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.vn-today-open-opt {
+  display: inline-block;
+  padding: 0 6px;
+  border: 1px solid rgba(239, 195, 128, 0.36);
+  border-radius: 999px;
+  color: #e6d5b5;
+  font-size: 0.6rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  line-height: 1.55;
+}
+
+/* ---------- 对话框 ---------- */
+
+.vn-today-dialog {
+  width: min(640px, calc(100vw - 32px));
+  max-width: none;
+  max-height: min(86dvh, 86vh);
+  margin: auto;
+  padding: 0;
+  border: 1px solid rgba(239, 195, 128, 0.55);
+  border-radius: 18px;
+  background: #f7efdf;
+  color: #14342f;
+  box-shadow: 0 30px 90px rgba(3, 12, 10, 0.55), 0 4px 18px rgba(3, 12, 10, 0.3);
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  font-family: var(--sans, "Noto Sans SC", "Microsoft YaHei", sans-serif);
+  line-height: 1.75;
+  -webkit-text-size-adjust: 100%;
+}
+
+.vn-today-dialog::backdrop {
+  background: rgba(6, 21, 18, 0.78);
+  backdrop-filter: blur(3px);
+}
+
+.vn-today-dialog[open] {
+  display: block;
+  animation: vn-today-dialog-in 240ms var(--ease-out-strong, cubic-bezier(0.23, 1, 0.32, 1)) both;
+}
+
+.vn-today-dialog[open]::backdrop {
+  animation: vn-today-backdrop-in 200ms ease both;
+}
+
+.vn-today-card {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+.vn-today-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 26px 30px 18px;
+  border-bottom: 1px solid rgba(31, 65, 58, 0.16);
+  background: linear-gradient(180deg, rgba(225, 236, 223, 0.72), rgba(247, 239, 223, 0));
+}
+
+.vn-today-head-copy {
+  min-width: 0;
+}
+
+.vn-today-kicker {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 9px;
+  color: #2e6470;
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  line-height: 1.4;
+}
+
+.vn-today-kicker-chip {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: #1f3d37;
+  color: #ffe0a4;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.vn-today-kicker-sep {
+  color: #b28a54;
+}
+
+.vn-today-head h2 {
+  margin: 0;
+  color: #123932;
+  font-family: var(--serif, "Noto Serif SC", "Songti SC", serif);
+  font-size: clamp(1.28rem, 2.4vw, 1.62rem);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  line-height: 1.38;
+}
+
+.vn-today-head h2:focus {
+  outline: none;
+}
+
+.vn-today-head h2:focus-visible {
+  outline: 3px solid #2e6470;
+  outline-offset: 4px;
+  border-radius: 3px;
+}
+
+.vn-today-x {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  margin: -4px -8px 0 0;
+  padding: 0;
+  border: 1px solid rgba(31, 65, 58, 0.22);
+  border-radius: 50%;
+  background: rgba(255, 252, 243, 0.7);
+  color: #1f5148;
+  cursor: pointer;
+  transition: background 160ms ease, border-color 160ms ease, transform 160ms var(--ease-out-strong, cubic-bezier(0.23, 1, 0.32, 1));
+}
+
+.vn-today-x:hover {
+  border-color: #2e6470;
+  background: #fffdf7;
+}
+
+.vn-today-x:active {
+  transform: scale(0.94);
+}
+
+.vn-today-body {
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+  padding: 20px 30px 22px;
+}
+
+.vn-today-tag {
+  margin: 0;
+  color: #9e4033;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+}
+
+.vn-today-tag::before {
+  content: "—— ";
+  letter-spacing: 0;
+}
+
+.vn-today-scene {
+  margin: -8px 0 0;
+  color: #233c36;
+  font-size: 1rem;
+  line-height: 1.85;
+}
+
+.vn-today-question {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  padding: 16px 18px 17px;
+  border: 1px solid rgba(191, 114, 47, 0.3);
+  border-left: 4px solid #bf722f;
+  border-radius: 12px;
+  background: #fffdf6;
+}
+
+.vn-today-q-mark {
+  flex: 0 0 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #f3dfbb;
+  color: #7c4a1f;
+  font-family: var(--serif, "Noto Serif SC", "Songti SC", serif);
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.vn-today-question-copy {
+  min-width: 0;
+}
+
+.vn-today-q-label {
+  margin: 2px 0 5px;
+  color: #7c4a1f;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+}
+
+.vn-today-question-text {
+  margin: 0;
+  color: #173b34;
+  font-family: var(--serif, "Noto Serif SC", "Songti SC", serif);
+  font-size: 1.04rem;
+  font-weight: 600;
+  line-height: 1.75;
+}
+
+.vn-today-hint {
+  border: 1px dashed rgba(46, 100, 112, 0.4);
+  border-radius: 10px;
+  background: rgba(226, 238, 233, 0.5);
+}
+
+.vn-today-hint summary {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 46px;
+  padding: 8px 15px;
+  border-radius: 9px;
+  color: #23545d;
+  font-size: 0.86rem;
+  font-weight: 600;
+  line-height: 1.4;
+  cursor: pointer;
+  list-style: none;
+}
+
+.vn-today-hint summary::-webkit-details-marker {
+  display: none;
+}
+
+.vn-today-hint summary::before {
+  content: "＋";
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(46, 100, 112, 0.16);
+  color: #23545d;
+  font-size: 0.8rem;
+  line-height: 1;
+}
+
+.vn-today-hint[open] summary::before {
+  content: "－";
+}
+
+.vn-today-hint p {
+  margin: 0;
+  padding: 2px 16px 15px 44px;
+  color: #2d4a45;
+  font-size: 0.93rem;
+  line-height: 1.85;
+}
+
+.vn-today-link {
+  padding: 13px 16px 14px;
+  border-radius: 10px;
+  background: rgba(232, 220, 196, 0.48);
+}
+
+.vn-today-link span {
+  display: block;
+  margin-bottom: 4px;
+  color: #56644a;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+}
+
+.vn-today-link p {
+  margin: 0;
+  color: #2b423a;
+  font-size: 0.9rem;
+  line-height: 1.8;
+}
+
+.vn-today-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  padding: 15px 30px 17px;
+  border-top: 1px solid rgba(31, 65, 58, 0.14);
+  background: rgba(231, 222, 202, 0.5);
+  color: #5d6659;
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+
+.vn-today-back {
+  min-height: 44px;
+  margin: 0;
+  padding: 9px 18px;
+  border: 1px solid #1f3d37;
+  border-radius: 999px;
+  background: #1f3d37;
+  color: #fff3dd;
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: background 160ms ease, transform 160ms var(--ease-out-strong, cubic-bezier(0.23, 1, 0.32, 1));
+}
+
+.vn-today-back:hover {
+  background: #2b554b;
+}
+
+.vn-today-back:active {
+  transform: translateY(1px) scale(0.99);
+}
+
+.vn-today-back:focus-visible {
+  outline-color: #2e6470;
+}
+
+@keyframes vn-today-dialog-in {
+  from { opacity: 0; transform: translateY(12px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes vn-today-backdrop-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* ---------- 窄屏 ---------- */
+
+@media (max-width: 760px) {
+  .vn-today-entry {
+    max-width: 100%;
+  }
+
+  .vn-today-open {
+    width: auto;
+    min-height: 46px;
+    padding: 6px 13px 6px 7px;
+    gap: 9px;
+  }
+
+  .vn-today-open-seal {
+    flex-basis: 30px;
+    height: 30px;
+    font-size: 0.88rem;
+  }
+
+  .vn-today-open-kicker {
+    font-size: 0.62rem;
+  }
+
+  .vn-today-open-label {
+    font-size: 0.8rem;
+  }
+
+  .vn-today-dialog {
+    width: calc(100vw - 24px);
+    border-radius: 15px;
+  }
+
+  .vn-today-head {
+    padding: 20px 18px 14px;
+  }
+
+  .vn-today-body {
+    gap: 15px;
+    padding: 16px 18px 18px;
+  }
+
+  .vn-today-scene {
+    font-size: 0.95rem;
+    line-height: 1.82;
+  }
+
+  .vn-today-question {
+    gap: 11px;
+    padding: 13px 13px 14px;
+  }
+
+  .vn-today-question-text {
+    font-size: 0.98rem;
+  }
+
+  .vn-today-hint p {
+    padding-left: 15px;
+    padding-right: 14px;
+  }
+
+  .vn-today-foot {
+    padding: 13px 18px 15px;
+  }
+
+  .vn-today-back {
+    flex: 1 1 100%;
+  }
+}
+
+@media (max-width: 390px) {
+  .vn-today-head {
+    padding-left: 15px;
+    padding-right: 15px;
+  }
+
+  .vn-today-body {
+    padding-left: 15px;
+    padding-right: 15px;
+  }
+
+  .vn-today-foot {
+    padding-left: 15px;
+    padding-right: 15px;
+  }
+}
+
+/* ---------- 减少动态效果 ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .vn-today-dialog[open],
+  .vn-today-dialog[open]::backdrop {
+    animation: none;
+  }
+
+  .vn-today-open,
+  .vn-today-x,
+  .vn-today-back {
+    transition: none;
+  }
+
+  .vn-today-open:active,
+  .vn-today-x:active,
+  .vn-today-back:active {
+    transform: none;
+  }
+}
+
+body.reduce-motion .vn-today-dialog[open],
+body.reduce-motion .vn-today-dialog[open]::backdrop {
+  animation: none;
+}
+
+body.reduce-motion .vn-today-open,
+body.reduce-motion .vn-today-x,
+body.reduce-motion .vn-today-back {
+  transition: none;
+}
+
+body.reduce-motion .vn-today-open:active,
+body.reduce-motion .vn-today-x:active,
+body.reduce-motion .vn-today-back:active {
+  transform: none;
+}
