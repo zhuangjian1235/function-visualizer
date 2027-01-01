@@ -667,6 +667,85 @@ body.route-inner .browser-warning { border-radius: 4px; }
   body.route-inner .story-extras > details > summary > b { flex: 1 1 65%; }
 }
 
+/* ============================================================
+   学习感受速记（ARCS 自评）：可选、非成绩的动机自评
+   ============================================================ */
+body.route-inner .motivation-box {
+  position: relative;
+  padding: 22px 24px 20px;
+  border: 1px solid var(--ot-line);
+  border-radius: 8px;
+  background:
+    radial-gradient(ellipse 60% 90% at 100% 0%, rgba(240, 183, 93, .09), transparent 60%),
+    rgba(10, 32, 26, .78);
+  box-shadow: var(--shadow-soft);
+}
+body.route-inner .motivation-disclaimer {
+  margin: 0 0 16px;
+  padding: 11px 14px;
+  border-left: 3px solid var(--ot-gold);
+  border-radius: 0 5px 5px 0;
+  background: rgba(8, 27, 21, .72);
+  color: var(--ot-cream-soft);
+  font-size: .88rem;
+  line-height: 1.75;
+}
+body.route-inner .motivation-disclaimer b { color: var(--ot-gold-bright); font-weight: 700; }
+body.route-inner .motivation-scale-guide { display: flex; justify-content: space-between; gap: 12px; margin: 0 0 8px; color: var(--ot-quiet); font-size: .76rem; letter-spacing: .04em; }
+body.route-inner .motivation-items { display: grid; gap: 10px; }
+body.route-inner .motivation-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px 22px; margin: 0; padding: 13px 15px; min-width: 0; border: 1px solid var(--ot-line-soft); border-radius: 6px; background: rgba(8, 27, 21, .55); }
+body.route-inner .motivation-head { display: flex; align-items: baseline; gap: 12px; min-width: 0; }
+body.route-inner .motivation-key { flex: none; display: inline-flex; align-items: center; gap: 7px; color: var(--ot-cream); font-size: .82rem; font-weight: 700; letter-spacing: .04em; }
+body.route-inner .motivation-letter { display: inline-grid; place-items: center; width: 22px; height: 22px; border: 1px solid rgba(240, 183, 93, .5); border-radius: 50%; color: var(--ot-gold-bright); font-family: Georgia, 'Times New Roman', serif; font-size: .78rem; line-height: 1; }
+body.route-inner .motivation-statement { margin: 0; color: var(--ot-cream-soft); font-size: .9rem; line-height: 1.7; overflow-wrap: anywhere; }
+body.route-inner .motivation-scale { display: grid; grid-template-columns: repeat(5, 38px); gap: 6px; }
+body.route-inner .motivation-option { position: relative; display: block; cursor: pointer; }
+body.route-inner .motivation-option input { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+body.route-inner .motivation-option input:focus-visible { outline: none; }
+body.route-inner .motivation-digit { display: grid; place-items: center; width: 38px; height: 38px; border: 1px solid var(--ot-line); border-radius: 50%; background: rgba(13, 40, 32, .7); color: var(--ot-cream-soft); font-family: Georgia, 'Times New Roman', serif; font-size: .95rem; line-height: 1; transition: background-color .16s ease, border-color .16s ease, color .16s ease, box-shadow .16s ease; }
+body.route-inner .motivation-option:hover .motivation-digit { border-color: var(--ot-gold); color: var(--ot-gold-bright); }
+body.route-inner .motivation-option.is-selected .motivation-digit { border-color: var(--ot-gold); background: var(--ot-gold); color: #10231c; font-weight: 700; box-shadow: 0 0 0 3px rgba(240, 183, 93, .16); }
+body.route-inner .motivation-option input:focus-visible + .motivation-digit { border-color: var(--ot-gold-bright); outline: 3px solid var(--ot-gold-bright); outline-offset: 3px; border-radius: 50%; }
+body.route-inner .motivation-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 9px 10px; margin-top: 14px; }
+body.route-inner .motivation-status { flex: 1 1 260px; min-width: 0; text-align: right; color: var(--ot-quiet); font-size: .8rem; line-height: 1.6; overflow-wrap: anywhere; }
+body.route-inner .motivation-status.is-saved { color: #b9e0c2; }
+body.route-inner .motivation-foot { margin: 12px 0 0; color: var(--ot-quiet); font-size: .78rem; line-height: 1.7; }
+body.route-inner .motivation-hints { margin-top: 14px; padding: 13px 15px; border: 1px dashed var(--ot-line); border-radius: 6px; background: rgba(8, 27, 21, .5); color: var(--ot-cream-soft); font-size: .84rem; line-height: 1.75; }
+body.route-inner .motivation-hints[hidden] { display: none; }
+body.route-inner .motivation-hints h3 { margin: 0 0 6px; color: var(--ot-gold-bright); font-family: var(--serif); font-size: .95rem; letter-spacing: .02em; }
+body.route-inner .motivation-hints ul { display: grid; gap: 5px; margin: 0; padding-left: 1.15em; }
+body.route-inner .motivation-hints li { margin: 0; }
+body.route-inner .motivation-hints p { margin: 0; }
+body.route-inner .motivation-hints .motivation-hint-note { margin-top: 8px; color: var(--ot-quiet); font-size: .76rem; line-height: 1.65; }
+body.route-inner .motivation-hint-none { color: var(--ot-cream-soft); }
+body.route-inner .motivation-print { display: none; }
+@media (max-width: 900px) {
+  body.route-inner .motivation-item { grid-template-columns: minmax(0, 1fr); gap: 9px; }
+  body.route-inner .motivation-scale { grid-template-columns: repeat(5, minmax(0, 1fr)); width: 100%; max-width: 360px; }
+  body.route-inner .motivation-digit { width: 100%; border-radius: 6px; }
+  body.route-inner .motivation-option input:focus-visible + .motivation-digit { border-radius: 6px; }
+  body.route-inner .motivation-actions { align-items: flex-start; }
+  body.route-inner .motivation-status { text-align: left; }
+}
+@media (max-width: 480px) {
+  body.route-inner .motivation-box { padding: 15px 13px 14px; }
+  body.route-inner .motivation-disclaimer { padding: 10px 11px; font-size: .82rem; }
+  body.route-inner .motivation-item { padding: 12px 11px; }
+  body.route-inner .motivation-head { flex-wrap: wrap; gap: 4px 10px; }
+  body.route-inner .motivation-statement { font-size: .87rem; }
+  body.route-inner .motivation-scale { max-width: none; gap: 5px; }
+  body.route-inner .motivation-digit { height: 44px; }
+  body.route-inner .motivation-actions .btn { flex: 1 1 auto; }
+}
+@media print {
+  body.route-inner .motivation-box { padding: 0; border-color: #999 !important; background: #fff !important; box-shadow: none !important; color: #222 !important; }
+  body.route-inner .motivation-disclaimer { border-left-color: #777 !important; background: transparent !important; color: #222 !important; }
+  body.route-inner .motivation-disclaimer b { color: #222 !important; }
+  body.route-inner .motivation-form { display: none !important; }
+  body.route-inner .motivation-print { display: block !important; color: #222 !important; font-size: 10.5pt; line-height: 1.7; }
+  body.route-inner .motivation-section .section-head-note { color: #444 !important; }
+}
+
 /* 阅读偏好：用户主动减小动效时，内页也一起安静下来 */
 body.reduce-motion.route-inner * { transition-duration: 0.001ms !important; }
 @media print {

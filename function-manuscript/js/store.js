@@ -6,6 +6,7 @@
 
   function nowISO() { return new Date().toISOString(); }
   function blankAssessment() { return { answers: {}, completedAt: null }; }
+  function blankMotivation() { return { attention: null, relevance: null, confidence: null, satisfaction: null, savedAt: null }; }
 
   function defaultRecord() {
     return {
@@ -23,6 +24,7 @@
       labs: {},
       predictions: {},
       story: {},
+      motivation: blankMotivation(),
       prefs: { reduceMotion: false, dyslexic: false }
     };
   }
@@ -159,6 +161,18 @@
     if (plainObject(raw.prefs)) {
       out.prefs.reduceMotion = raw.prefs.reduceMotion === true;
       out.prefs.dyslexic = raw.prefs.dyslexic === true;
+    }
+    // ARCS 学习感受速记：可选自评，不是成绩，也不参与进度或掌握判定。
+    // 只接受四个白名单键的整数 1–5；其它值一律丢弃为“未填”，保存时间必须可解析。
+    if (plainObject(raw.motivation)) {
+      ['attention', 'relevance', 'confidence', 'satisfaction'].forEach(k => {
+        const v = raw.motivation[k];
+        if (typeof v === 'number' && Number.isInteger(v) && v >= 1 && v <= 5) out.motivation[k] = v;
+      });
+      const at = raw.motivation.savedAt;
+      const hasValue = ['attention', 'relevance', 'confidence', 'satisfaction'].some(k => out.motivation[k] !== null);
+      // 没有任何有效自评时不保留孤立的 savedAt，避免导出里出现“有时间、没内容”的快照。
+      if (hasValue && typeof at === 'string' && at.length <= 40 && !isNaN(Date.parse(at))) out.motivation.savedAt = at;
     }
     return out;
   }

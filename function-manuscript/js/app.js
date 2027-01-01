@@ -105,8 +105,15 @@
     const disabled = !hasLearningProgress(rec);
     return `<button class="ot-reset" type="button" data-reset-progress ${disabled ? 'disabled' : ''} title="${disabled ? '暂无学习进度' : '重置全部学习进度'}" aria-label="重置全部学习进度"><span aria-hidden="true">↺</span><span class="ot-reset-long">重置进度</span><span class="ot-reset-short">重置</span></button>`;
   }
+  function refreshResetButton() {
+    document.querySelectorAll('[data-reset-progress]').forEach(b => {
+      const disabled = !hasLearningProgress(S.get());
+      b.disabled = disabled;
+      b.title = disabled ? '暂无学习进度' : '重置全部学习进度';
+    });
+  }
   function resetLearningProgress() {
-    if (!window.confirm('确定重置全部学习进度吗？七幕进度、作答、前后测、反思与笔记都会清空，并从封面重新选择路线。阅读偏好会保留；建议先导出备份。此操作不可撤销。')) return;
+    if (!window.confirm('确定重置全部学习进度吗？七幕进度、作答、前后测、反思、笔记与学习感受速记都会清空，并从封面重新选择路线。阅读偏好会保留；建议先导出备份。此操作不可撤销。')) return;
     const prefs = Object.assign({ reduceMotion: false, dyslexic: false }, S.get().prefs || {});
     S.resetAll(); S.update(r => { r.prefs = prefs; }); applyPrefs();
     selectedConceptId = 'change';
@@ -715,7 +722,8 @@
       <section class="report-section"><div class="section-head compact"><div><p class="eyebrow">E / 你的话</p><h2>反思原文</h2></div><p class="section-head-note">反思由你自愿写下，只保存在本机；不写也能完成全部任务。</p></div>${reflections.length ? `<div class="reflection-entries">${reflections.map(x => `<article class="reflection-entry"><div class="refl-title"><a href="#/window/${x.w.id}">第 ${esc(x.w.num)} 窗 · ${esc(x.w.title)}</a><span>${x.text.length} 字</span></div><blockquote>${esc(x.text)}</blockquote></article>`).join('')}</div>` : '<div class="empty-state"><b>还没有反思文字。</b><p>回到任意一窗，在最后的「回望」里写下你的解释、一个问题，或者一个现实中的例子。哪怕只有两三句话，也是理解发生过的证据。</p><a class="btn btn-small" href="#/window/' + rec.currentWindowId + '">回到第 ' + esc(WMAP[rec.currentWindowId].num) + ' 窗写一写</a></div>'}
         <details class="notes-box"><summary>整段学习札记（可选）</summary><label class="sr-only" for="report-notes">整段学习札记</label><textarea id="report-notes" data-report-notes rows="4" maxlength="4000" placeholder="想把这条学习路上的发现、困惑或计划写在一起？">${esc(rec.notes || '')}</textarea><div class="reflection-foot"><span>自动保存在本机</span><span><span data-notes-count>${(rec.notes || '').length}</span> / 4000 字</span></div></details>
       </section>
-      <section class="report-section manage-section no-print"><div class="section-head compact"><div><p class="eyebrow">F / 打开方式与数据</p><h2>阅读偏好与记录管理</h2></div></div><div class="manage-grid"><div class="pref-box"><h3>让页面更适合你</h3><p>偏好只影响这台设备上本页面的显示。</p><div class="pref-row"><div><b id="pref-reduce-title">减弱动态效果</b><small id="pref-reduce-note">减少过渡与闪烁；随讲演示会直接呈现结果，仍可拖动滑块或重播，工坊实验与答题不受影响。</small></div><button type="button" class="switch ${rec.prefs.reduceMotion ? 'is-on' : ''}" data-pref="reduceMotion" role="switch" aria-checked="${!!rec.prefs.reduceMotion}" aria-labelledby="pref-reduce-title pref-reduce-note"><span aria-hidden="true"></span></button></div><div class="pref-row"><div><b id="pref-space-title">更舒展的阅读字距</b><small id="pref-space-note">略微增大字距与行距，适合长时间读题。</small></div><button type="button" class="switch ${rec.prefs.dyslexic ? 'is-on' : ''}" data-pref="dyslexic" role="switch" aria-checked="${!!rec.prefs.dyslexic}" aria-labelledby="pref-space-title pref-space-note"><span aria-hidden="true"></span></button></div></div><div class="data-box"><h3>记录只在这台设备上</h3><p>不登录、不上传。换设备、清理浏览器或需要教师留档时，请先导出 JSON，再在新设备中导入。导入只接受本工具的记录格式，并会清除当前记录。</p><div class="data-actions"><button class="btn btn-small" type="button" data-export>导出记录 JSON</button><button class="btn btn-small btn-ghost danger" type="button" data-reset>清空并从封面重新开始</button></div></div></div></section>
+      ${window.FMMotivation ? window.FMMotivation.render(rec) : ''}
+      <section class="report-section manage-section no-print"><div class="section-head compact"><div><p class="eyebrow">G / 打开方式与数据</p><h2>阅读偏好与记录管理</h2></div></div><div class="manage-grid"><div class="pref-box"><h3>让页面更适合你</h3><p>偏好只影响这台设备上本页面的显示。</p><div class="pref-row"><div><b id="pref-reduce-title">减弱动态效果</b><small id="pref-reduce-note">减少过渡与闪烁；随讲演示会直接呈现结果，仍可拖动滑块或重播，工坊实验与答题不受影响。</small></div><button type="button" class="switch ${rec.prefs.reduceMotion ? 'is-on' : ''}" data-pref="reduceMotion" role="switch" aria-checked="${!!rec.prefs.reduceMotion}" aria-labelledby="pref-reduce-title pref-reduce-note"><span aria-hidden="true"></span></button></div><div class="pref-row"><div><b id="pref-space-title">更舒展的阅读字距</b><small id="pref-space-note">略微增大字距与行距，适合长时间读题。</small></div><button type="button" class="switch ${rec.prefs.dyslexic ? 'is-on' : ''}" data-pref="dyslexic" role="switch" aria-checked="${!!rec.prefs.dyslexic}" aria-labelledby="pref-space-title pref-space-note"><span aria-hidden="true"></span></button></div></div><div class="data-box"><h3>记录只在这台设备上</h3><p>不登录、不上传。换设备、清理浏览器或需要教师留档时，请先导出 JSON，再在新设备中导入。导入只接受本工具的记录格式，并会清除当前记录。</p><div class="data-actions"><button class="btn btn-small" type="button" data-export>导出记录 JSON</button><button class="btn btn-small btn-ghost danger" type="button" data-reset>清空并从封面重新开始</button></div></div></div></section>
       <footer class="report-signoff"><span class="brand-seal small" aria-hidden="true">函</span><p><b>《变化与对应》函数思想史稿</b><br>愿你不只记住“函数是什么”，也记得它是怎样被问出来的。</p></footer>
     </main>` + footer();
   }
@@ -749,6 +757,7 @@
     root.querySelectorAll('[data-reset]').forEach(b => b.addEventListener('click', resetLearningProgress));
     const notes = root.querySelector('[data-report-notes]');
     if (notes) notes.addEventListener('input', () => { const val = notes.value.slice(0, 4000); S.update(r => { r.notes = val; }); const c = root.querySelector('[data-notes-count]'); if (c) c.textContent = String(notes.value.length); });
+    if (window.FMMotivation) window.FMMotivation.bind(root, S, { toast, onLearningDataChanged: refreshResetButton });
   }
 
   /* ---------- 教师指南 ---------- */
