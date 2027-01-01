@@ -1,4 +1,4 @@
-// v3.6.0 · 学习指南 / 教师指南共用同一扇小窗口，两个入口位于七幕进度之前。
+// v3.6.0 · 学习指南 / 教师指南共用同一扇小窗口；工具箱位于学习指南左侧，三个入口都在七幕进度之前。
 import fs from 'node:fs';
 import path from 'node:path';
 import { launchBrowser, startStaticServer, ROOT } from './browser-harness.mjs';
@@ -18,8 +18,9 @@ try {
   await b.sleep(300);
   const J = async expr => JSON.parse(await b.evaluate(`JSON.stringify(${expr})`));
 
-  const home = await J(`(()=>{const head=document.querySelector('.ot-head');const bs=[...head.querySelectorAll('[data-guide-open]')];const now=head.querySelector('.ot-now');return {kinds:bs.map(x=>x.dataset.guideOpen),order:bs.map(x=>!!(x.compareDocumentPosition(now)&Node.DOCUMENT_POSITION_FOLLOWING)),nav:[...head.querySelectorAll('.ot-mainnav a')].map(x=>x.innerText)};})()`);
+  const home = await J(`(()=>{const head=document.querySelector('.ot-head');const bs=[...head.querySelectorAll('[data-guide-open]')];const now=head.querySelector('.ot-now');const tool=head.querySelector('.ot-toolbox-link');const learn=head.querySelector('[data-guide-open="learn"]');return {kinds:bs.map(x=>x.dataset.guideOpen),order:bs.map(x=>!!(x.compareDocumentPosition(now)&Node.DOCUMENT_POSITION_FOLLOWING)),nav:[...head.querySelectorAll('.ot-mainnav a')].map(x=>x.innerText),toolText:tool&&tool.innerText.trim(),toolBeforeLearn:!!(tool&&learn&&(tool.compareDocumentPosition(learn)&Node.DOCUMENT_POSITION_FOLLOWING)),toolHref:tool&&tool.getAttribute('href')};})()`);
   check('首页顶栏：学习指南 / 教师指南两个按钮按序排在七幕待启前', home.kinds.join(',') === 'learn,teacher' && home.order.every(Boolean));
+  check('原函数工具箱入口位于学习指南左侧，并指向随包提供的独立页面', home.toolText === '原函数工具箱' && home.toolBeforeLearn === true && home.toolHref === 'toolbox.html' && fs.existsSync(path.join(ROOT, 'toolbox.html')));
   check('顶栏不再保留一个会整页跳转的“教师指南”标签', !home.nav.includes('教师指南'));
   check('首页有指南入口按钮且初始没有小窗口', (await J(`({home:document.body.classList.contains('route-home'),dialogs:document.querySelectorAll('dialog.guide-window').length})`)).home === true);
   await b.screenshot(shot('guide-windows-home.png'), { viewportOnly: true });
