@@ -141,6 +141,46 @@
 .vn-board .btn-demo-play, .vn-board .btn-demo-reset { flex: 1 1 90px; min-height: 35px; padding: 4px 9px; font-size: 0.76rem; }
 .vn-board .btn-demo-play:focus-visible, .vn-board .btn-demo-reset:focus-visible { outline-color: var(--teal-deep); }
 
+/* ARCS · Attention「先猜再看」：动画之前的可跳过预测卡，以及已猜/已跳过的轻量记录条。 */
+.vn-predict {
+  padding: 14px 15px 13px;
+  border: 1px solid rgba(232, 201, 146, 0.62); border-radius: 8px;
+  background: linear-gradient(156deg, #fffaf1 0%, #fbf3e4 58%, #f7ecd9 100%);
+  color: #34291f; box-shadow: 0 11px 25px rgba(0, 0, 0, 0.22);
+}
+.vn-predict-kicker { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; color: #8a5a2b; font-size: 0.63rem; font-weight: 700; letter-spacing: 0.1em; line-height: 1.6; }
+.vn-predict-kicker span { padding: 2px 8px; border-radius: 999px; background: #f0d9b4; color: #6f4520; letter-spacing: 0.12em; }
+.vn-predict-kicker i { font-style: normal; opacity: 0.6; }
+.vn-predict-prompt { margin: 0 0 11px; color: #2f2318; font-family: var(--serif); font-size: 1.08rem; font-weight: 700; line-height: 1.55; overflow-wrap: anywhere; }
+.vn-predict-options { display: grid; gap: 7px; }
+.vn-predict-option {
+  display: flex; align-items: flex-start; gap: 9px; width: 100%; min-width: 0;
+  padding: 9px 11px; border: 1px solid #d6c1a2; border-radius: 5px;
+  background: #fffbf4; color: #33271d; text-align: left;
+  font-size: 0.92rem; line-height: 1.62; cursor: pointer; overflow-wrap: anywhere;
+  transition: border-color 0.14s ease, background-color 0.14s ease, color 0.14s ease, transform 0.1s var(--ease-out-strong);
+}
+.vn-predict-option:hover { border-color: #9a6a3e; background: #fff5e3; }
+.vn-predict-option:active { transform: scale(0.985); }
+.vn-predict-option:focus-visible, .vn-predict-skip:focus-visible, .vn-predict-done:focus-visible { outline: 2px solid #8e5a2b; outline-offset: 2px; }
+.vn-predict-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 11px; padding-top: 10px; border-top: 1px dashed rgba(158, 110, 62, 0.32); }
+.vn-predict-note { flex: 1 1 150px; margin: 0; color: #6b5845; font-size: 0.76rem; line-height: 1.65; }
+.vn-predict-skip {
+  flex: 0 0 auto; min-height: 34px; padding: 5px 11px; border: 1px solid #b89a70; border-radius: 999px;
+  background: transparent; color: #6c4a26; font-size: 0.78rem; font-weight: 700; line-height: 1.4; cursor: pointer;
+  transition: border-color 0.14s ease, background-color 0.14s ease, color 0.14s ease;
+}
+.vn-predict-skip:hover { background: #f3e4cd; border-color: #9a6a3e; }
+.vn-predict-skip span { margin-left: 2px; }
+.vn-predict-done {
+  display: flex; align-items: flex-start; gap: 9px; margin: 0 0 9px; padding: 8px 10px;
+  border: 1px solid rgba(232, 201, 146, 0.55); border-radius: 6px;
+  background: rgba(255, 248, 235, 0.95); color: #3a2c20;
+}
+.vn-predict-done-mark { display: grid; place-items: center; flex: 0 0 auto; width: 24px; height: 24px; border-radius: 50%; background: #ead6b7; color: #6c4620; font-family: var(--serif); font-size: 0.74rem; font-weight: 700; line-height: 1; }
+.vn-predict-done-title { margin: 0 0 2px; color: #7c562d; font-size: 0.64rem; font-weight: 700; letter-spacing: 0.09em; line-height: 1.6; }
+.vn-predict-done-text { margin: 0; font-size: 0.8rem; line-height: 1.65; overflow-wrap: anywhere; }
+
 .vn-dialogue-wrap { min-width: 0; }
 .vn-takeaway {
   display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px;
@@ -439,13 +479,20 @@
     transition-duration: 0.08s !important;
     transition-timing-function: ease !important;
   }
+  .vn-predict-option, .vn-predict-skip {
+    transition-property: background-color, border-color, color, opacity !important;
+    transition-duration: 0.08s !important;
+    transition-timing-function: ease !important;
+  }
   .vn-option:active, .vn-option:hover, .vn-next:hover, .vn-next:active,
-  .vn-prev:active, .vn-finale-actions .btn:hover, .vn-board .btn-demo-play:active, .vn-board .btn-demo-reset:active { transform: none !important; }
+  .vn-prev:active, .vn-finale-actions .btn:hover, .vn-board .btn-demo-play:active, .vn-board .btn-demo-reset:active,
+  .vn-predict-option:active, .vn-predict-option:hover { transform: none !important; }
 }
 body.reduce-motion .vn-portrait.is-main.is-entering { animation: vn-portrait-soft 0.2s ease both !important; }
 body.reduce-motion .vn-reply { animation: vn-reply-soft 0.18s ease both !important; }
 body.reduce-motion .vn-option, body.reduce-motion .vn-next, body.reduce-motion .vn-prev,
-body.reduce-motion .vn-board .btn-demo-play, body.reduce-motion .vn-board .btn-demo-reset {
+body.reduce-motion .vn-board .btn-demo-play, body.reduce-motion .vn-board .btn-demo-reset,
+body.reduce-motion .vn-predict-option, body.reduce-motion .vn-predict-skip {
   transition-property: background-color, border-color, color, opacity !important;
   transition-duration: 0.08s !important;
   transition-timing-function: ease !important;
@@ -453,4 +500,5 @@ body.reduce-motion .vn-board .btn-demo-play, body.reduce-motion .vn-board .btn-d
 body.reduce-motion .vn-option:active, body.reduce-motion .vn-option:hover,
 body.reduce-motion .vn-next:hover, body.reduce-motion .vn-next:active, body.reduce-motion .vn-prev:active,
 body.reduce-motion .vn-finale-actions .btn:hover, body.reduce-motion .vn-board .btn-demo-play:active,
-body.reduce-motion .vn-board .btn-demo-reset:active { transform: none !important; }
+body.reduce-motion .vn-board .btn-demo-reset:active, body.reduce-motion .vn-predict-option:active,
+body.reduce-motion .vn-predict-option:hover { transform: none !important; }
