@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice"><defs>
+  <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#1c2d4a"/><stop offset=".46" stop-color="#77536d"/><stop offset=".8" stop-color="#e39168"/><stop offset="1" stop-color="#f6cf94"/></linearGradient>
+  <linearGradient id="hall" x2="0" y2="1"><stop stop-color="#102532"/><stop offset=".67" stop-color="#173e49"/><stop offset="1" stop-color="#0b1f29"/></linearGradient>
+  <linearGradient id="floor" x2="0" y2="1"><stop stop-color="#38505b"/><stop offset="1" stop-color="#0e2029"/></linearGradient>
+  <linearGradient id="glass" x2="0" y2="1"><stop stop-color="#9ebccc" stop-opacity=".24"/><stop offset=".6" stop-color="#ffce9a" stop-opacity=".06"/><stop offset="1" stop-color="#ffce9a" stop-opacity=".18"/></linearGradient>
+  <radialGradient id="sun"><stop stop-color="#ffe5ae" stop-opacity=".9"/><stop offset=".3" stop-color="#ffb771" stop-opacity=".5"/><stop offset="1" stop-color="#ff9c6b" stop-opacity="0"/></radialGradient>
+  <radialGradient id="lamp"><stop stop-color="#ffe6a6" stop-opacity=".9"/><stop offset=".35" stop-color="#ffc36c" stop-opacity=".28"/><stop offset="1" stop-color="#ffb75c" stop-opacity="0"/></radialGradient>
+  <linearGradient id="panel" x2="1" y2="1"><stop stop-color="#204b55"/><stop offset="1" stop-color="#102a36"/></linearGradient>
+  <pattern id="grain" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r=".55" fill="#fff" opacity=".18"/><circle cx="12" cy="2" r=".35" fill="#fff" opacity=".12"/><circle cx="9" cy="12" r=".6" fill="#1b100a" opacity=".12"/><circle cx="16" cy="15" r=".4" fill="#fff" opacity=".12"/></pattern><radialGradient id="v" cx="50%" cy="46%" r="76%"><stop offset=".42" stop-color="#041018" stop-opacity="0"/><stop offset="1" stop-color="#041018" stop-opacity=".8"/></radialGradient></defs>
+  <rect width="1600" height="900" fill="url(#hall)"/>
+  <!-- 玻璃幕墙与城市 -->
+  <rect x="0" y="0" width="1600" height="684" fill="url(#sky)"/><circle cx="1120" cy="505" r="330" fill="url(#sun)"/><circle cx="1120" cy="505" r="55" fill="#ffe6ae" opacity=".82"/>
+  <g fill="#1d2d3c"><path d="M0 684V572h112v-76h82v108h95v-123h68v78h103v-155h86v148h61v-61h88v126h110v-141h111v190h82v-133h96v192h102v-90h69v116h109v-77h120v94Z"/><path d="M960 342h31v-64h-31zM1021 425h23v-45h-23zM1355 424h21v-40h-21z"/></g>
+  <g fill="#f7cf86" opacity=".74"><rect x="1260" y="546" width="12" height="16"/><rect x="1290" y="552" width="8" height="12"/><rect x="1140" y="580" width="9" height="15"/><rect x="1240" y="601" width="11" height="13"/><rect x="1430" y="532" width="10" height="14"/><rect x="480" y="560" width="8" height="11"/><rect x="730" y="512" width="11" height="15"/><rect x="820" y="520" width="8" height="12"/><rect x="945" y="491" width="8" height="11"/></g>
+  <rect x="0" y="0" width="1600" height="684" fill="url(#glass)"/>
+  <g stroke="#b9d6dd" stroke-opacity=".42" stroke-width="6"><path d="M0 475H1600M0 250H1600M330 0V684M690 0V684M1050 0V684M1390 0V684"/></g>
+  <!-- 室内地面 -->
+  <path d="M0 684H1600V900H0Z" fill="url(#floor)"/><path d="M0 684H1600" stroke="#c0d8d8" stroke-opacity=".42" stroke-width="3"/>
+  <g opacity=".22" stroke="#c8dedc" stroke-width="1.2"><path d="M0 720H1600M0 772H1600M0 835H1600M180 684L-130 900M510 684L385 900M850 684L800 900M1100 684L1200 900M1420 684L1610 900"/></g>
+  <!-- 顶梁与轨道灯 -->
+  <rect x="0" y="0" width="1600" height="42" fill="#0c1b25"/>
+  <g stroke="#7b9aa1" stroke-width="6"><path d="M0 70H1600"/><path d="M320 42v45M690 42v45M1050 42v45M1390 42v45"/></g>
+  <g fill="#e6c083"><rect x="300" y="58" width="85" height="18" rx="7" transform="rotate(-8 300 60)"/><rect x="515" y="58" width="85" height="18" rx="7" transform="rotate(8 515 60)"/><rect x="760" y="58" width="85" height="18" rx="7" transform="rotate(-8 760 60)"/><rect x="980" y="58" width="85" height="18" rx="7" transform="rotate(8 980 60)"/><rect x="1210" y="58" width="85" height="18" rx="7" transform="rotate(-8 1210 60)"/><rect x="1410" y="58" width="85" height="18" rx="7" transform="rotate(8 1410 60)"/></g>
+  <g><circle cx="305" cy="108" r="180" fill="url(#lamp)" opacity=".47"/><circle cx="1410" cy="120" r="190" fill="url(#lamp)" opacity=".43"/></g>
+  <!-- 左展墙：七块几何画框 -->
+  <g transform="translate(35 226)"><rect width="232" height="360" rx="10" fill="url(#panel)" stroke="#75a4a2" stroke-width="5"/><g fill="none" stroke="#f1d5a4" stroke-width="4" opacity=".86"><path d="M38 72h156M38 111h105M38 146h134"/><path d="M36 296V182H196"/><path d="M40 263q48-123 86-34t51-56" stroke-width="5"/></g><g fill="#dc8f70" opacity=".9"><circle cx="167" cy="173" r="7"/><circle cx="110" cy="215" r="5"/></g></g>
+  <g transform="translate(292 219) rotate(2)"><rect width="226" height="252" rx="10" fill="#d4b989"/><rect x="14" y="14" width="198" height="224" rx="4" fill="#f0dfb9"/><path d="M39 183L105 84l34 61 22-37 31 75Z" fill="#5d8781" opacity=".8"/><path d="M43 197h145" stroke="#92734c" stroke-width="5"/><circle cx="166" cy="83" r="19" fill="#d27b5c"/></g>
+  <!-- 右侧展台：函数与我 -->
+  <g transform="translate(1310 300)"><rect width="250" height="345" rx="11" fill="url(#panel)" stroke="#75a4a2" stroke-width="5"/><g fill="none" stroke="#f1d5a4" opacity=".8"><path d="M34 67h175M34 102h100" stroke-width="4"/><path d="M46 278V167H202" stroke-width="4"/><path d="M48 257q41-112 74-30t84-44" stroke="#e5a288" stroke-width="6"/><circle cx="150" cy="186" r="7" fill="#fff1c4" stroke="none"/><circle cx="82" cy="242" r="5" fill="#fff1c4" stroke="none"/></g></g>
+  <!-- 中央展台：屋顶花园模型 -->
+  <g transform="translate(665 600)"><ellipse cx="223" cy="186" rx="258" ry="50" fill="#06151d" opacity=".65"/><path d="M-5 103L94 4h261l75 99-75 80H94Z" fill="#1d4a56"/><path d="M-5 103l99-99v176h326l75-75" fill="none" stroke="#9bc2c0" stroke-width="5" opacity=".48"/><g transform="translate(72 -15)"><path d="M29 110h216v78H29Z" fill="#d0b890"/><path d="M29 110l43-52h216l-41 52Z" fill="#edd5a6"/><path d="M245 110l42-52v80l-42 52Z" fill="#987e5e"/><g><path d="M62 110h25v-22h-25zM112 110h25v-22h-25zM164 110h25v-22h-25zM212 110h25v-22h-25z" fill="#16333d"/></g><ellipse cx="88" cy="62" rx="33" ry="29" fill="#5b8661"/><ellipse cx="132" cy="47" rx="38" ry="24" fill="#7aa072"/><circle cx="102" cy="55" r="10" fill="#dd8974"/><circle cx="141" cy="44" r="8" fill="#f0c57b"/><ellipse cx="200" cy="62" rx="41" ry="29" fill="#3e6f61"/></g><g fill="#e9c883"><circle cx="45" cy="154" r="7"/><circle cx="380" cy="134" r="7"/><circle cx="408" cy="164" r="5"/></g><g fill="none" stroke="#0f2934" stroke-width="7"><path d="M29 191v76M279 191v64M58 225v57M302 221v58"/></g></g>
+  <!-- 前景吊牌与导览灯 -->
+  <g transform="translate(1368 83)"><path d="M0 0v34" stroke="#9eb4b7" stroke-width="3"/><rect x="-97" y="30" width="194" height="54" rx="6" fill="#193844" stroke="#9fb9b8" stroke-width="3"/><path d="M-48 56h96M-34 68h68" stroke="#dbcfad" stroke-width="3" opacity=".65"/></g>
+  <g opacity=".25" fill="#b3d5d8"><ellipse cx="400" cy="762" rx="205" ry="18"/><ellipse cx="1184" cy="797" rx="247" ry="23"/></g>
+  <rect width="1600" height="900" fill="url(#grain)"/><rect width="1600" height="900" fill="url(#v)"/>
+</svg>
