@@ -36,6 +36,8 @@ try {
   for (let i = 0; i < 50; i++) {
     const hasDemo = await b.evaluate(`!!document.querySelector('.vn-board.is-demo [data-story-slider]')`);
     if (hasDemo) break;
+    const hasPredict = await b.evaluate(`(()=>{const s=document.querySelector('[data-predict-skip]');if(!s)return false;s.click();return true;})()`);
+    if (hasPredict) { await b.sleep(100); continue; }
     const isChoice = await b.evaluate(`!!document.querySelector('[data-story-option]')`);
     if (isChoice) {
       await b.evaluate(`(()=>{const r=JSON.parse(localStorage.getItem('fm:record:v1'));const wid=location.hash.split('/').pop();const t=r.trackId;const beat=FMStoryApp.beatsOf(FMStory.EPISODES[wid],t)[r.story[t+':'+wid].step];document.querySelector('[data-story-option="'+beat.options.findIndex(o=>o.correct)+'"]').click();})()`);

@@ -3,7 +3,7 @@
    动画属于这一句对白，不单独占一拍，不设“做完才能继续”的门槛。 */
 (function () {
   'use strict';
-  const S = window.FMStore, C = window.FMContent, E = window.FMStory, V = window.FMStoryVisuals, D = window.FMStoryDemos;
+  const S = window.FMStore, C = window.FMContent, E = window.FMStory, V = window.FMStoryVisuals, D = window.FMStoryDemos, P = window.FMStoryPredict;
   const TRACK_IDS = ['h1', 'review', 'uni'];
   const FLOW_VERSION = 4;
   const DEMO_MAPS = new WeakMap();
@@ -102,6 +102,26 @@
   function visualCaption(key) {
     return ({ 'w1-tablet': '泥板上的平方与立方', 'w1-oresme': '强度随延展展开', 'w2-parabola': '一条抛物线', 'w2-abs': 'V 形的绝对值函数', 'w2-review': '两种形状，都是函数', 'w2-circle': '一个 x，两个 y', 'w3-secant': '割线向切线靠拢', 'w3-area': '面积和小条', 'w4-string': '拨弦的波形', 'w4-wave': '振动模式的叠加', 'w4-domain': '先申明定义域', 'w5-heat': '一根杆的温度分布', 'w5-arrows': '平方对应的箭头图', 'w5-piecewise': '分段给出的对应', 'w5-dirichlet': '处处不连续的 D(x)', 'w6-hole': '空心点与极限', 'w6-epsilon': '误差带与邻域', 'w6-corner': '尖角处没有唯一切线', 'w6-area': '黎曼和与面积', 'w7-garden': '靠墙苗圃的模型', 'w7-tea': '热茶冷却曲线', 'w7-drug': '血药浓度曲线' })[key] || '函数思想的一页';
   }
+  function predictGateHtml(pred) {
+    return `<section class="vn-predict" data-predict-gate aria-labelledby="story-predict-title">
+      <p class="vn-predict-kicker"><span>先猜再看</span><i aria-hidden="true">·</i>不计分，不记入证据册</p>
+      <h2 class="vn-predict-prompt" id="story-predict-title">${esc(pred.prompt)}</h2>
+      <div class="vn-predict-options" role="group" aria-label="选一个最接近你想法的猜测">
+        ${pred.options.map((text, i) => `<button type="button" class="vn-predict-option" data-predict-option="${i}"><span class="opt-letter" aria-hidden="true">${'ABC'[i]}</span><span>${esc(text)}</span></button>`).join('')}
+      </div>
+      <div class="vn-predict-foot">
+        <p class="vn-predict-note" id="story-predict-note">猜得不一样也没关系。不想猜，可以直接看动画。</p>
+        <button type="button" class="vn-predict-skip" data-predict-skip>直接看动画 <span aria-hidden="true">→</span></button>
+      </div>
+    </section>`;
+  }
+  function predictDoneHtml(pred, rec) {
+    const chosen = rec && Number.isInteger(rec.choice) ? pred.options[rec.choice] : null;
+    return `<div class="vn-predict-done" data-predict-feedback tabindex="-1">
+      <span class="vn-predict-done-mark" aria-hidden="true">${chosen ? '猜' : '看'}</span>
+      <div><p class="vn-predict-done-title">${chosen ? '你的猜测 · 不计分' : '这次先不猜'}</p><p class="vn-predict-done-text">${chosen ? esc(chosen) : esc(P.SKIP_REPLY)}</p></div>
+    </div>`;
+  }
 
   function mount(root, options) {
     options = options || {};
@@ -128,6 +148,10 @@
     }
     function next() { const step = stepNow(); if (step < beats.length) advancesTo(step + 1); }
     function prev() { const step = stepNow(); if (step > 0) advancesTo(step - 1); }
+    function predictionDemo() {
+      const step = stepNow(), beat = beats[step];
+      return beat ? demoFor(ep, beat, trackId) : null;
+    }
 
     function bindStory() {
       const nextBtn = root.querySelector('[data-story-next]');
@@ -143,6 +167,23 @@
         if (typeof options.onProgress === 'function') options.onProgress();
         render('[data-choice-feedback]');
       }));
+      root.querySelectorAll('[data-predict-option]').forEach(btn => btn.addEventListener('click', () => {
+        const demo = predictionDemo(); if (!demo || !P) return;
+        const picked = Number(btn.dataset.predictOption);
+        if (!Number.isInteger(picked)) return;
+        P.resolve(wid, demo.id, trackId, picked);
+        render('[data-predict-feedback]');
+        const live = root.querySelector('[data-story-live]');
+        if (live) live.textContent = P.NEUTRAL;
+      }));
+      const skipPredict = root.querySelector('[data-predict-skip]');
+      if (skipPredict) skipPredict.addEventListener('click', () => {
+        const demo = predictionDemo(); if (!demo || !P) return;
+        P.resolve(wid, demo.id, trackId, null);
+        render('[data-story-demo-play]');
+        const live = root.querySelector('[data-story-live]');
+        if (live) live.textContent = P.SKIP_REPLY;
+      });
     }
 
     function render(focusSelector) {
@@ -153,6 +194,9 @@
       const isFinale = step >= n;
       const beat = isFinale ? null : beats[step];
       const demoBeat = beat ? demoFor(ep, beat, trackId) : null;
+      const prediction = demoBeat && P ? P.forDemo(wid, demoBeat.id, trackId) : null;
+      const predictionState = prediction ? P.getState(wid, demoBeat.id, trackId) : null;
+      const awaitingPrediction = !!prediction && !predictionState;
       const prevBeat = step > 0 ? beats[step - 1] : null;
       const visualKey = (beat && beat.visual) || (prevBeat && prevBeat.visual) || (beats[beats.length - 1] || {}).visual || 'w1-tablet';
       const allDone = !!state.done;
@@ -213,9 +257,10 @@
           <p class="vn-choice-note">选一句最贴近你想法的回应，看看人物怎么接话。不记分；也可以直接继续听讲。</p>`;
       }
 
-      const boardHtml = isFinale ? '' : `<aside class="vn-board ${demoBeat ? 'is-demo' : 'is-note'}" aria-label="${demoBeat ? '随讲动画' : (beat.type === 'teach' ? '图解旁注' : '画境旁注')}">
-        <div class="vn-board-label"><span>${demoBeat ? '随讲动画 · 随对白自动播放' : (beat.type === 'teach' ? '图解旁注 · 配合讲解卡' : '画境旁注')}</span><i aria-hidden="true"></i></div>
-        <div class="vn-board-body">${demoBeat ? '<div data-demo-mount class="vn-demo-mount"></div>' : `<div class="vn-static-art">${V.render(visualKey)}</div><p class="vn-board-caption">${esc(visualCaption(visualKey))}</p>`}</div>
+      const predictHtml = prediction ? (predictionState ? predictDoneHtml(prediction, predictionState) : predictGateHtml(prediction)) : '';
+      const boardHtml = isFinale ? '' : `<aside class="vn-board ${demoBeat ? 'is-demo' : 'is-note'} ${awaitingPrediction ? 'is-predicting' : ''}" aria-label="${demoBeat ? (awaitingPrediction ? '先猜再看' : '随讲动画') : (beat.type === 'teach' ? '图解旁注' : '画境旁注')}">
+        <div class="vn-board-label"><span>${demoBeat ? (awaitingPrediction ? '先猜再看 · 不计分的小预测' : '随讲动画 · 随对白自动播放') : (beat.type === 'teach' ? '图解旁注 · 配合讲解卡' : '画境旁注')}</span><i aria-hidden="true"></i></div>
+        <div class="vn-board-body">${demoBeat ? `${predictHtml}${awaitingPrediction ? '' : '<div data-demo-mount class="vn-demo-mount"></div>'}` : `<div class="vn-static-art">${V.render(visualKey)}</div><p class="vn-board-caption">${esc(visualCaption(visualKey))}</p>`}</div>
       </aside>`;
       const seen = lastSpeakers(beats, step);
       let mainSpeaker = speakerId, secondSpeaker = null;
@@ -272,8 +317,9 @@
           live.textContent = ok ? `${ok.correct ? '你说到了关键。' : '故事里的回声：再想一步。'}${ok.reply}` : `轮到你的回应：${beat.title}。${beat.prompt}`;
         }
       }
+      if (live && awaitingPrediction) live.textContent += ` 先猜再看：${prediction.prompt} 选一个猜测，或直接看动画。`;
 
-      if (demoBeat) {
+      if (demoBeat && !awaitingPrediction) {
         const mountEl = root.querySelector('[data-demo-mount]');
         const saved = (state.demos && state.demos[demoBeat.id]) || {};
         demoHandle = D.mount(mountEl, demoBeat.demo, {

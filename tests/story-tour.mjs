@@ -26,6 +26,12 @@ async function toBeat(want) {
   }
   return await stepInfo();
 }
+// “先猜再看”是可选层：巡检动画前先跳过预测，不改变自动播放的验收。
+async function skipPredict() {
+  const had = await b.evaluate(`(()=>{const s=document.querySelector('[data-predict-skip]');if(!s)return false;s.click();return true;})()`);
+  if (had) await b.sleep(60);
+  return had;
+}
 
 try {
   await b.viewport(1440, 1000);
@@ -59,8 +65,8 @@ try {
   check('选做工坊展开后原实验台正常呈现', await b.evaluate(`!!document.querySelector('#lab-mount .lab-top') && !document.querySelector('.lab-error')`));
   await b.evaluate(`document.querySelector('[data-workshop] > summary').click()`); await b.sleep(180);
 
-  const pDemo = await toBeat('demo'); await b.sleep(620);
-  check('第 1 幕随讲动画随对白出现并自动播放', !!pDemo.demoKey && await b.evaluate(`!!document.querySelector('.vn-board.is-demo [data-story-slider]') && document.querySelector('[data-story-demo-play]')?.textContent.includes('停一停')`), JSON.stringify(pDemo));
+  const pDemo = await toBeat('demo'); const firstPredict = await skipPredict(); await b.sleep(620);
+  check('第 1 幕先猜再看可跳过，随讲动画随对白出现并自动播放', !!pDemo.demoKey && firstPredict && await b.evaluate(`!!document.querySelector('.vn-board.is-demo [data-story-slider]') && document.querySelector('[data-story-demo-play]')?.textContent.includes('停一停')`), JSON.stringify(pDemo));
   await snap('story-demo-w1.png');
   check('自动播放已推动滑块并写入 story.demos', await b.evaluate(`(()=>{const r=JSON.parse(localStorage.getItem('fm:record:v1'));const s=r.story['h1:w1'];return Number(document.querySelector('[data-story-slider]').value)>1 && Object.keys(s.demos||{}).some(k=>s.demos[k].done);})()`));
   await toBeat('finale'); await snap('story-finale-w1.png');
@@ -73,8 +79,8 @@ try {
     check(`${wid.toUpperCase()} 开幕画境与对白正常渲染`, p0.type !== 'finale' && await b.evaluate(`!!document.querySelector('.vn-backdrop') && !!document.querySelector('.vn-static-art svg, .vn-board') && !!document.querySelector('.vn-prose') && !document.querySelector('.story-error')`));
     const overflow = await b.evaluate(`document.documentElement.scrollWidth-window.innerWidth`);
     if (overflow > 1) check(`${wid.toUpperCase()} 桌面无横向溢出`, false, String(overflow));
-    const pd = await toBeat('demo'); await b.sleep(620);
-    check(`${wid.toUpperCase()} 对白内出现自动播放的随讲动画`, !!pd.demoKey && await b.evaluate(`!!document.querySelector('.vn-board.is-demo [data-story-demo-play]') && !document.querySelector('.lab-error')`), JSON.stringify(pd));
+    const pd = await toBeat('demo'); const hadPredict = await skipPredict(); await b.sleep(620);
+    check(`${wid.toUpperCase()} 先猜再看可跳过后，对白内出现自动播放的随讲动画`, !!pd.demoKey && hadPredict && await b.evaluate(`!!document.querySelector('.vn-board.is-demo [data-story-demo-play]') && !document.querySelector('.lab-error')`), JSON.stringify(pd));
     await snap(`story-demo-${wid}.png`);
     await toBeat('finale'); await snap(`story-finale-${wid}.png`);
   }
@@ -105,7 +111,9 @@ try {
   const mw = await b.evaluate(`JSON.parse(localStorage.getItem('fm:record:v1')).trackId`);
   await toBeat('choice'); await snap('story-mobile-choice.png');
   mo = await b.evaluate(`document.documentElement.scrollWidth-window.innerWidth`); check('手机抉择拍无横向溢出', mo <= 1 && mw === 'review', String(mo));
-  await chooseRight(); await toBeat('demo'); await b.sleep(500); await snap('story-mobile-demo.png');
+  await chooseRight(); await toBeat('demo');
+  mo = await b.evaluate(`document.documentElement.scrollWidth-window.innerWidth`); check('手机先猜再看卡无横向溢出', mo <= 1, String(mo));
+  await skipPredict(); await b.sleep(500); await snap('story-mobile-demo.png');
   mo = await b.evaluate(`document.documentElement.scrollWidth-window.innerWidth`); check('手机随讲动画无横向溢出', mo <= 1, String(mo));
   for (const h of ['#/report', '#/guide', '#/map', '#/assess/pre']) {
     await b.evaluate(`location.hash='${h}'`); await b.sleep(260);

@@ -6,6 +6,8 @@
 
   function nowISO() { return new Date().toISOString(); }
   function blankAssessment() { return { answers: {}, completedAt: null }; }
+  // 学习体验回声：只存已作答的 12 个体验题号，未答的题不写 null，避免把留白当成 0。
+  function blankMotivation() { return { answers: {}, savedAt: null }; }
 
   function defaultRecord() {
     return {
@@ -18,11 +20,13 @@
       started: false,
       responses: {},
       reflections: {},
+      reflectionSelfChecks: {},
       notes: '',
       assessments: { pre: blankAssessment(), post: blankAssessment() },
       labs: {},
       predictions: {},
       story: {},
+      motivation: blankMotivation(),
       prefs: { reduceMotion: false, dyslexic: false }
     };
   }
@@ -60,6 +64,13 @@
     if (plainObject(raw.reflections)) {
       Object.keys(raw.reflections).slice(0, 120).forEach(k => {
         if (/^(h1|review|uni):w[1-7]:reflection$/.test(k)) out.reflections[k] = cleanString(raw.reflections[k], 8000);
+      });
+    }
+    // 回望自评：只接受固定的四档白名单，按反思键存放；旧记录没有此字段时保持为空。
+    const selfCheckIds = (C.SELF_CHECK_LEVELS || []).map(l => l && l.id).filter(id => typeof id === 'string');
+    if (plainObject(raw.reflectionSelfChecks)) {
+      Object.keys(raw.reflectionSelfChecks).slice(0, 120).forEach(k => {
+        if (/^(h1|review|uni):w[1-7]:reflection$/.test(k) && selfCheckIds.includes(raw.reflectionSelfChecks[k])) out.reflectionSelfChecks[k] = raw.reflectionSelfChecks[k];
       });
     }
     if (plainObject(raw.responses)) {
@@ -159,6 +170,23 @@
     if (plainObject(raw.prefs)) {
       out.prefs.reduceMotion = raw.prefs.reduceMotion === true;
       out.prefs.dyslexic = raw.prefs.dyslexic === true;
+    }
+    // 学习体验回声：可选自评，不是成绩，也不参与进度或掌握判定。
+    // 只接受 q1–q12 的整数 1–5；其它字段、旧版四项直题格式都丢弃为“未填”。
+    // 源数据和导出时使用 { answers: { qN: 1..5 }, savedAt }；展示时的空值由读层补齐。
+    if (plainObject(raw.motivation) && plainObject(raw.motivation.answers)) {
+      let answered = 0;
+      for (let n = 1; n <= 12; n += 1) {
+        const id = 'q' + n;
+        const v = raw.motivation.answers[id];
+        if (typeof v === 'number' && Number.isInteger(v) && v >= 1 && v <= 5) {
+          out.motivation.answers[id] = v;
+          answered += 1;
+        }
+      }
+      const at = raw.motivation.savedAt;
+      // 没有任何有效自评时不保留孤立的 savedAt，避免导出里出现“有时间、没内容”的快照。
+      if (answered > 0 && typeof at === 'string' && at.length <= 40 && !isNaN(Date.parse(at))) out.motivation.savedAt = at;
     }
     return out;
   }

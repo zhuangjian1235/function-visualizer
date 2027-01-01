@@ -69,9 +69,11 @@ try {
     } else if (phase.demoKey) {
       demoCount++;
       if (demoCount === 1) {
+        // 先猜再看是可选的：跳过预测后，既有随讲动画仍应自动开始播放。
+        const predictSkipped = await b.evaluate(`(()=>{const s=document.querySelector('[data-predict-skip]');if(!s)return false;s.click();return true;})()`);
         await b.sleep(430);
         demoAuto = await b.evaluate(`document.querySelector('[data-story-demo-play]')?.textContent.includes('停一停') === true`);
-        check('第一处随讲动画随对白自动开始播放', demoAuto && phase.demoKey === 'w1-square', phase.demoKey);
+        check('第一处随讲动画前有先猜再看，跳过即随对白自动开始播放', predictSkipped && demoAuto && phase.demoKey === 'w1-square', phase.demoKey);
         await b.evaluate(`document.querySelector('[data-story-demo-play]').click()`); await b.sleep(80);
         const before = await b.evaluate(`JSON.parse(localStorage.getItem('fm:record:v1')).story['h1:w1'].demos[${JSON.stringify(phase.demoId)}]?.v`);
         const move = await b.evaluate(`(()=>{const s=document.querySelector('[data-story-slider]');if(!s)return false;s.value=s.max;s.dispatchEvent(new Event('input',{bubbles:true}));return true;})()`);
