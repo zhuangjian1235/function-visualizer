@@ -113,7 +113,7 @@
     });
   }
   function resetLearningProgress() {
-    if (!window.confirm('确定重置全部学习进度吗？七幕进度、作答、前后测、反思、笔记与学习感受速记都会清空，并从封面重新选择路线。阅读偏好会保留；建议先导出备份。此操作不可撤销。')) return;
+    if (!window.confirm('确定重置全部学习进度吗？七幕进度、作答、前后测、反思、笔记与学习体验回声都会清空，并从封面重新选择路线。阅读偏好会保留；建议先导出备份。此操作不可撤销。')) return;
     const prefs = Object.assign({ reduceMotion: false, dyslexic: false }, S.get().prefs || {});
     S.resetAll(); S.update(r => { r.prefs = prefs; }); applyPrefs();
     selectedConceptId = 'change';

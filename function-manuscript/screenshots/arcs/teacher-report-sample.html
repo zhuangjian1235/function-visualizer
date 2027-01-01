@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>学习体验摘要｜高一新学｜函数思想史稿</title>
+<style>
+      :root{--ink:#132e25;--deep:#09231b;--muted:#52655b;--paper:#f3ead4;--card:#fbf4e4;--gold:#ba7c26;--goldsoft:#f0d59a;--teal:#2b7c76;--rust:#ad4e32;--line:rgba(19,46,37,.16)}
+      *{box-sizing:border-box}
+      html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+      body{margin:0;background:var(--paper);color:var(--ink);font-family:"Microsoft YaHei","Noto Sans SC","PingFang SC",sans-serif;font-size:15px;line-height:1.75}
+      .teacher-sheet{max-width:940px;margin:0 auto;padding:34px 42px 32px}
+      .top-chip{display:inline-block;border:1px solid rgba(19,46,37,.4);border-radius:999px;padding:5px 14px 4px;color:var(--teal);font-size:12px;font-weight:700;letter-spacing:.15em;margin:0 0 14px}
+      .teacher-brand{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700;color:var(--deep);letter-spacing:.04em;margin-bottom:20px}
+      .teacher-brand i{display:inline-flex;width:29px;height:29px;align-items:center;justify-content:center;border:1.5px solid var(--teal);border-radius:50%;font:italic 700 19px/1 Georgia,serif;color:var(--teal)}
+      h1,h2,h3,p,ul{margin:0}
+      .teacher-head h1{font-family:"Noto Serif SC","Songti SC","SimSun",serif;font-weight:900;font-size:43px;line-height:1.2;letter-spacing:.015em;margin:0 0 10px;color:var(--deep)}
+      .teacher-head .en{font-family:Georgia,"Times New Roman",serif;font-style:italic;color:var(--muted);font-size:17px;margin-bottom:16px}
+      .teacher-meta{display:flex;flex-wrap:wrap;gap:8px 20px;padding:12px 16px;border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:3px;background:rgba(251,244,228,.55);font-size:13px;color:var(--muted)}
+      .teacher-meta b{color:var(--ink);font-weight:700}
+      .teacher-intro{margin:22px 0 18px;padding:15px 18px 14px;border-radius:6px;background:var(--deep);color:#f5ecd4;font-size:13.5px;line-height:1.85}
+      .teacher-intro strong{color:#f0c16b}
+      .teacher-intro p+p{margin-top:6px}
+      .teacher-section-title{display:flex;align-items:baseline;gap:12px;margin:27px 0 10px}
+      .teacher-section-title h2{font-family:"Noto Serif SC","Songti SC","SimSun",serif;font-size:23px;color:var(--deep);font-weight:900}
+      .teacher-section-title span{font-size:11px;letter-spacing:.16em;color:var(--muted)}
+      .teacher-overview{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+      .teacher-tile{border:1px solid var(--line);border-top:4px solid var(--dim);border-radius:5px;background:rgba(251,244,228,.7);padding:14px 13px 12px}
+      .teacher-tile .code{font:700 13px/1 Georgia,serif;color:var(--dim);letter-spacing:.06em}
+      .teacher-tile h3{font-size:21px;font-weight:800;letter-spacing:.04em;margin-top:3px}
+      .teacher-tile .en{display:block;font:italic 12px/1.4 Georgia,serif;color:var(--muted);margin-bottom:9px}
+      .teacher-tile .score{font-size:29px;font-weight:800;line-height:1.2;color:var(--deep);font-variant-numeric:tabular-nums}
+      .teacher-tile .score small{font-size:12px;color:var(--muted);font-weight:400;margin-left:2px}
+      .teacher-tile .answered{font-size:12px;color:var(--muted);margin-top:2px}
+      .teacher-bar{height:6px;border-radius:99px;background:rgba(19,46,37,.11);margin-top:9px;overflow:hidden}
+      .teacher-bar i{display:block;height:100%;background:var(--dim);border-radius:99px}
+      .teacher-compare{font-size:13px;color:var(--muted);margin:10px 0 0;line-height:1.7}
+      .teacher-dim{margin-top:12px;border:1px solid var(--line);border-left:4px solid var(--dim);border-radius:5px;padding:15px 18px 14px;background:rgba(251,244,228,.55);break-inside:avoid}
+      .teacher-dim-head{display:flex;align-items:baseline;gap:9px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+      .teacher-dim-head .code{font:700 14px/1 Georgia,serif;color:var(--dim)}
+      .teacher-dim-head h3{font-size:22px;font-weight:800;color:var(--deep)}
+      .teacher-dim-head .en{font:italic 13px/1 Georgia,serif;color:var(--muted)}
+      .teacher-dim-head .teacher-dim-score{margin-left:auto;font-size:13px;color:var(--muted)}
+      .teacher-dim-head .teacher-dim-score b{font-size:22px;color:var(--deep);margin-right:3px;font-variant-numeric:tabular-nums}
+      .teacher-interpret{font-size:13.5px;margin:9px 0 4px;color:var(--ink)}
+      .teacher-small-title{font-size:12px;letter-spacing:.08em;color:var(--muted);margin-top:9px}
+      .teacher-statements{list-style:none;padding:0;margin:5px 0 0}
+      .teacher-statements li{display:flex;gap:10px;align-items:flex-start;padding:5px 0;font-size:13px;line-height:1.65}
+      .teacher-score{flex:0 0 66px;font-weight:700;color:var(--dim);font-variant-numeric:tabular-nums}
+      .teacher-score.is-empty{font-weight:400;color:#8a8c7f}
+      .teacher-stmt-text{flex:1}
+      .teacher-question{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);font-size:12.5px;color:var(--muted)}
+      .teacher-question b{color:var(--rust)}
+      .teacher-foot{margin-top:26px;padding-top:13px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);line-height:1.8}
+      .teacher-foot b{color:var(--ink)}
+      .teacher-sign{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-top:13px;font-size:11px;letter-spacing:.03em;color:#6f7a6c}
+      @page{size:A4;margin:10mm}
+      @media print{body{background:#fff}.teacher-sheet{max-width:none;padding:0 2mm}.teacher-dim,.teacher-tile{break-inside:avoid} .teacher-intro{background:#09231b !important}}
+      @media(max-width:700px){.teacher-sheet{padding:22px 18px}.teacher-head h1{font-size:32px}.teacher-overview{grid-template-columns:repeat(2,1fr)}.teacher-section-title h2{font-size:20px}.teacher-dim-head{flex-wrap:wrap}.teacher-dim-head .teacher-dim-score{margin-left:0;width:100%}}
+    </style>
+</head>
+<body>
+<main class="teacher-sheet">
+  <div class="top-chip">仅供教师参考 · 非成绩单</div>
+  <div class="teacher-brand"><i aria-hidden="true">f</i><span>变化与对应 · 函数思想史稿</span></div>
+  <header class="teacher-head">
+    <h1>学习体验反馈摘要</h1>
+    <p class="en">Learning Experience Feedback — An ARCS Summary for Teachers</p>
+    <div class="teacher-meta"><span>学习路径 <b>高一新学</b></span><span>回收情况 <b>12 / 12 题已答</b></span><span>学生保存于 <b>2027/1/2 03:12:23</b></span></div>
+  </header>
+  <div class="teacher-intro">
+    <p><strong>这份文件是什么：</strong>学生在“学习体验回声”里对 12 句学习体验说法做了自评（1 = 完全不像我，5 = 非常像我）。下面的摘要按 <strong>ARCS 动机模型</strong>的四个维度来读：注意 Attention、关联 Relevance、信心 Confidence、满意 Satisfaction。</p>
+    <p><strong>怎样读数字：</strong>各题混排、学生看不到维度名称。每个维度含 3 题，均分只取已作答的题；空白不算 0，也不合成“动机总分”。<strong>这是一个人的主观报告，不是能力评价或诊断，不是前后测成绩，不能单独用来证明教学效果。</strong>请把它当作下一次教学设计的一条线索。</p>
+  </div>
+  <section aria-labelledby="overview-title">
+    <div class="teacher-section-title"><h2 id="overview-title">四个维度，一眼看</h2><span>ARCS · FOUR DIMENSIONS</span></div>
+    <div class="teacher-overview"><article class="teacher-tile" style="--dim:#2b7c76">
+        <div class="code">A</div><h3>注意</h3><span class="en">Attention</span>
+        <div class="score">3.7<small>/ 5</small></div>
+        <div class="answered">已答 3 / 3 题</div>
+        <div class="teacher-bar" aria-hidden="true"><i style="width:67%"></i></div>
+      </article><article class="teacher-tile" style="--dim:#ba7c26">
+        <div class="code">R</div><h3>关联</h3><span class="en">Relevance</span>
+        <div class="score">4.0<small>/ 5</small></div>
+        <div class="answered">已答 3 / 3 题</div>
+        <div class="teacher-bar" aria-hidden="true"><i style="width:75%"></i></div>
+      </article><article class="teacher-tile" style="--dim:#ad4e32">
+        <div class="code">C</div><h3>信心</h3><span class="en">Confidence</span>
+        <div class="score">3.0<small>/ 5</small></div>
+        <div class="answered">已答 3 / 3 题</div>
+        <div class="teacher-bar" aria-hidden="true"><i style="width:50%"></i></div>
+      </article><article class="teacher-tile" style="--dim:#6c5c99">
+        <div class="code">S</div><h3>满意</h3><span class="en">Satisfaction</span>
+        <div class="score">4.3<small>/ 5</small></div>
+        <div class="answered">已答 3 / 3 题</div>
+        <div class="teacher-bar" aria-hidden="true"><i style="width:83%"></i></div>
+      </article></div>
+    <p class="teacher-compare">相对突出的是「满意」（4.3 / 5）；相对更需要留意的是「信心」（3.0 / 5）。这是同一份回应里的相对位置，不是常模排名。</p>
+  </section>
+  <section aria-labelledby="detail-title">
+    <div class="teacher-section-title"><h2 id="detail-title">逐题看，慢慢读</h2><span>WHAT THE STUDENT SAID</span></div>
+    <section class="teacher-dim" style="--dim:#2b7c76">
+        <div class="teacher-dim-head"><span class="code">A</span><h3>注意</h3><span class="en">Attention</span><span class="teacher-dim-score"><b>3.7</b>/ 5 · 已答 3 / 3 题</span></div>
+        <p class="teacher-interpret">A · 愿意看下去：与这组说法大体贴合，是可以继续看见的一面。</p>
+        <p class="teacher-small-title">这一组的 3 句说法与作答</p>
+        <ul class="teacher-statements"><li><span class="teacher-score">4 / 5</span><span class="teacher-stmt-text">有几处我本来只是想随便看看，结果被问题勾着，想知道后面会讲什么。</span></li><li><span class="teacher-score">4 / 5</span><span class="teacher-stmt-text">看对白、看图画的时候，我不太容易走神。</span></li><li><span class="teacher-score">3 / 5</span><span class="teacher-stmt-text">有几个问题不是为了完成任务才想的，是我自己愿意停下来多想一会儿。</span></li></ul>
+        <p class="teacher-question"><b>可以追问：</b>哪一段最容易把学生带进去？哪里可能让人想快进、跳过？下一次怎样把这段讲得更抓人？</p>
+      </section><section class="teacher-dim" style="--dim:#ba7c26">
+        <div class="teacher-dim-head"><span class="code">R</span><h3>关联</h3><span class="en">Relevance</span><span class="teacher-dim-score"><b>4.0</b>/ 5 · 已答 3 / 3 题</span></div>
+        <p class="teacher-interpret">R · 接上生活与旧知：与这组说法大体贴合，是可以继续看见的一面。</p>
+        <p class="teacher-small-title">这一组的 3 句说法与作答</p>
+        <ul class="teacher-statements"><li><span class="teacher-score">4 / 5</span><span class="teacher-stmt-text">里面有些例子让我想到自己用过的手机、到过的地方，或者身边发生过的事。</span></li><li><span class="teacher-score">4 / 5</span><span class="teacher-stmt-text">学的时候，我会把它和以前学过的数学、以前见过的现象对上话。</span></li><li><span class="teacher-score">4 / 5</span><span class="teacher-stmt-text">如果离开屏幕以后碰到类似的情况，我大概会试着用今天学到的东西想一想。</span></li></ul>
+        <p class="teacher-question"><b>可以追问：</b>哪些例子真的接上了学生的生活或旧知？哪些联系还需要教师多搭一句桥？</p>
+      </section><section class="teacher-dim" style="--dim:#ad4e32">
+        <div class="teacher-dim-head"><span class="code">C</span><h3>信心</h3><span class="en">Confidence</span><span class="teacher-dim-score"><b>3.0</b>/ 5 · 已答 3 / 3 题</span></div>
+        <p class="teacher-interpret">C · 有办法再试：处在中间地带，体验可能因具体题目或环节而异。</p>
+        <p class="teacher-small-title">这一组的 3 句说法与作答</p>
+        <ul class="teacher-statements"><li><span class="teacher-score">3 / 5</span><span class="teacher-stmt-text">碰到没把握的题，我愿意先试着想一想，而不是马上就想看答案。</span></li><li><span class="teacher-score">3 / 5</span><span class="teacher-stmt-text">就算答错了，我也大概知道可以退回去看哪一步。</span></li><li><span class="teacher-score">3 / 5</span><span class="teacher-stmt-text">有些概念，我觉得自己已经能用自己的话讲给别人听。</span></li></ul>
+        <p class="teacher-question"><b>可以追问：</b>学生知不知道该从哪里重试？提示、重看和可改选的回答，是否让他们觉得“还能再来一次”？</p>
+      </section><section class="teacher-dim" style="--dim:#6c5c99">
+        <div class="teacher-dim-head"><span class="code">S</span><h3>满意</h3><span class="en">Satisfaction</span><span class="teacher-dim-score"><b>4.3</b>/ 5 · 已答 3 / 3 题</span></div>
+        <p class="teacher-interpret">S · 感到理解与值得：与这组说法大体贴合，是可以继续看见的一面。</p>
+        <p class="teacher-small-title">这一组的 3 句说法与作答</p>
+        <ul class="teacher-statements"><li><span class="teacher-score">4 / 5</span><span class="teacher-stmt-text">走完一段以后，我有一点“原来是这样”的满足感。</span></li><li><span class="teacher-score">4 / 5</span><span class="teacher-stmt-text">有几刻我觉得，把一个关系弄明白这件事本身就挺有意思。</span></li><li><span class="teacher-score">5 / 5</span><span class="teacher-stmt-text">这一趟花的时间，我觉得是值得的。</span></li></ul>
+        <p class="teacher-question"><b>可以追问：</b>哪一刻学生能说出“原来如此”或“这挺有意思”？哪些安排让他们觉得时间花得值得？</p>
+      </section>
+  </section>
+  <footer class="teacher-foot">
+    <p><b>生成与隐私：</b>本文件由学生的浏览器在本机生成；没有登录、没有上传，也不包含姓名、学号或位置。未答的题保持空白，留白是有意的选择，不是扣分项。</p>
+    <p><b>边界说明：</b>四个维度是分析视角，不是给学生贴的标签。若要与更多班级或时间点比较，请另行取得知情同意、使用随机或匿名汇总，并请课程教师结合课堂观察与学习证据解释。</p>
+  </footer>
+  <div class="teacher-sign"><span>函数思想史稿 · 教学原型 v3.5.1 · 学习体验回声</span><span>摘要生成于 2027/1/2 03:12:24</span></div>
+</main>
+</body>
+</html>

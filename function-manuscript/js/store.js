@@ -6,7 +6,8 @@
 
   function nowISO() { return new Date().toISOString(); }
   function blankAssessment() { return { answers: {}, completedAt: null }; }
-  function blankMotivation() { return { attention: null, relevance: null, confidence: null, satisfaction: null, savedAt: null }; }
+  // 学习体验回声：只存已作答的 12 个体验题号，未答的题不写 null，避免把留白当成 0。
+  function blankMotivation() { return { answers: {}, savedAt: null }; }
 
   function defaultRecord() {
     return {
@@ -162,17 +163,22 @@
       out.prefs.reduceMotion = raw.prefs.reduceMotion === true;
       out.prefs.dyslexic = raw.prefs.dyslexic === true;
     }
-    // ARCS 学习感受速记：可选自评，不是成绩，也不参与进度或掌握判定。
-    // 只接受四个白名单键的整数 1–5；其它值一律丢弃为“未填”，保存时间必须可解析。
-    if (plainObject(raw.motivation)) {
-      ['attention', 'relevance', 'confidence', 'satisfaction'].forEach(k => {
-        const v = raw.motivation[k];
-        if (typeof v === 'number' && Number.isInteger(v) && v >= 1 && v <= 5) out.motivation[k] = v;
-      });
+    // 学习体验回声：可选自评，不是成绩，也不参与进度或掌握判定。
+    // 只接受 q1–q12 的整数 1–5；其它字段、旧版四项直题格式都丢弃为“未填”。
+    // 源数据和导出时使用 { answers: { qN: 1..5 }, savedAt }；展示时的空值由读层补齐。
+    if (plainObject(raw.motivation) && plainObject(raw.motivation.answers)) {
+      let answered = 0;
+      for (let n = 1; n <= 12; n += 1) {
+        const id = 'q' + n;
+        const v = raw.motivation.answers[id];
+        if (typeof v === 'number' && Number.isInteger(v) && v >= 1 && v <= 5) {
+          out.motivation.answers[id] = v;
+          answered += 1;
+        }
+      }
       const at = raw.motivation.savedAt;
-      const hasValue = ['attention', 'relevance', 'confidence', 'satisfaction'].some(k => out.motivation[k] !== null);
       // 没有任何有效自评时不保留孤立的 savedAt，避免导出里出现“有时间、没内容”的快照。
-      if (hasValue && typeof at === 'string' && at.length <= 40 && !isNaN(Date.parse(at))) out.motivation.savedAt = at;
+      if (answered > 0 && typeof at === 'string' && at.length <= 40 && !isNaN(Date.parse(at))) out.motivation.savedAt = at;
     }
     return out;
   }
