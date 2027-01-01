@@ -156,6 +156,7 @@ try {
   check('教师指南为第三版学习链（入景→随讲动画与讲解卡→情境抉择→落幕→工坊）', guideText.includes('随讲动画与讲解卡') && guideText.includes('情境抉择') && guideText.includes('选做工坊') && !guideText.includes('亲手验证'));
   check('教师指南五步学习链、讲解卡与 10–15 分钟节奏说明已更新', await b.evaluate(`document.querySelectorAll('.guide-page .flow-step').length`) === 5 && guideText.includes('讲解卡') && guideText.includes('10–15 分钟一幕'));
   check('教师指南不直接写行为主义、认知主义或英文流派标签', await b.evaluate(`(()=>{const t=document.querySelector('.guide-page').innerText;return !/行为主义|认知主义|BEHAVIORISM|COGNITIVISM/i.test(t) && t.includes('先让每一步走得动') && t.includes('再让新知识挂得上、带得走');})()`));
+  check('教师指南已更新可选学习支撑：先猜再看、今天的一问、自评、成长卡、回声、教师摘要与重置', await b.evaluate(`(()=>{const t=document.querySelector('.guide-page').innerText;const need=['先猜再看','今天的一问','我现在能做到','我的变化','学习体验回声','教师摘要','重置进度','不是能力评价','ARCS'];return need.every(x=>t.includes(x)) && document.querySelectorAll('.guide-page .evidence-rules').length === 2 && t.includes('不合成总分');})()`));
 
   await b.evaluate(`location.hash='#/'`); await b.sleep(260);
   await b.evaluate(`document.querySelector('[data-select-track="uni"]').click()`); await b.sleep(370);
