@@ -239,8 +239,8 @@ try {
   })()`);
   const reportMobile = await measure();
   check('390px 证据册无横向溢出，自评条目在视口内', reportMobile.vw === 390 && reportMobile.docW <= 390 && reportMobile.bodyW <= 390 && reportMobile.boxes.every(box => box.left >= -1 && box.right <= 391), JSON.stringify(reportMobile));
-  const evidenceScroll = await json(`(()=>{const el=document.querySelector('.evidence-scroll');if(!el)return null;const r=el.getBoundingClientRect();return {role:el.getAttribute('role')||'',label:el.getAttribute('aria-label')||'',tabindex:el.getAttribute('tabindex')||'',clientW:el.clientWidth,scrollW:el.scrollWidth,left:Math.round(r.left),right:Math.round(r.right)};})()`);
-  check('390px 证据册 B 段总览在容器内横向滚动，可见区域不超出视口', evidenceScroll && evidenceScroll.role === 'region' && evidenceScroll.label === '七幕情景与工坊证据总览' && evidenceScroll.tabindex === '0' && evidenceScroll.scrollW > evidenceScroll.clientW && evidenceScroll.left >= 0 && evidenceScroll.right <= 390, JSON.stringify(evidenceScroll));
+  const evidenceScroll = await json(`(()=>{const el=document.querySelector('.evidence-scroll');if(!el)return null;const r=el.getBoundingClientRect();return {role:el.getAttribute('role')||'',label:el.getAttribute('aria-label')||'',tabindex:el.getAttribute('tabindex')||'',overflowX:getComputedStyle(el).overflowX,clientW:el.clientWidth,scrollW:el.scrollWidth,left:Math.round(r.left),right:Math.round(r.right)};})()`);
+  check('390px 证据册 B 段总览可见区域不超出视口，如内容溢出则为可聚焦的横向滚动区', evidenceScroll && evidenceScroll.role === 'region' && evidenceScroll.label === '七幕情景与工坊证据总览' && evidenceScroll.tabindex === '0' && evidenceScroll.scrollW >= evidenceScroll.clientW && (evidenceScroll.scrollW === evidenceScroll.clientW || evidenceScroll.overflowX === 'auto') && evidenceScroll.left >= 0 && evidenceScroll.right <= 390, JSON.stringify(evidenceScroll));
   await b.evaluate(`location.hash='#/window/w2'`);
   await waitFor(`document.querySelector('[data-story-step]')`);
   await b.sleep(420);

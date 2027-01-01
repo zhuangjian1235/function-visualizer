@@ -179,7 +179,7 @@ try {
   // ---------- 2. 位置、可见文案与真结构 ----------
   const structure = JSON.parse(await ev(`JSON.stringify((()=>{
     const sec = document.querySelector('#motivation');
-    const sections = [...document.querySelectorAll('.report-section')];
+    const sections = [...document.querySelectorAll('.report-section:not([data-growth-section])')];
     const eyebrows = sections.map(s => s.querySelector(':scope > .section-head .eyebrow')?.textContent.trim() || '');
     const attrs = [...sec.querySelectorAll('*')].flatMap(el => [...el.attributes].map(a => a.value)).join(' ');
     const visible = sec.innerText;
