@@ -2,7 +2,7 @@
    原页面与弹窗共用深色剧场变量；打开时临时给 body 加 route-inner，
    关闭时按当前路由恢复。这里只负责窗口壳、入口按钮和学习指南的版式。 */
 
-/* ---------- 顶栏里的两个指南入口 ---------- */
+/* ---------- 顶栏里的工具箱与指南入口 ---------- */
 .ot-guide-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
 .ot-guide-btn {
   display: inline-flex; align-items: center; justify-content: center; min-height: 34px;
@@ -16,6 +16,17 @@
 .ot-guide-btn[data-guide-open="learn"]:hover { border-color: rgba(140, 201, 192, .78); background: rgba(140, 201, 192, .09); }
 .ot-guide-btn:active { transform: scale(.97); }
 .ot-guide-btn:focus-visible { outline: 3px solid var(--ot-gold-bright, #f3c46e); outline-offset: 3px; }
+
+/* 三个入口加入后，平板宽度不再强行挤在一行：
+   品牌在第一行左侧，入口 / 进度 / 重置在右侧，主导航单独占第二行。 */
+@media (max-width: 1260px) {
+  .ot-head-inner { flex-wrap: wrap; gap: 0 14px; padding-top: 12px; padding-bottom: 0; min-height: 0; }
+  .ot-guide-actions { margin-left: auto; }
+  .ot-mainnav { order: 3; width: 100%; margin: 8px 0 0; padding: 9px 0 7px; gap: 22px; flex-wrap: nowrap; border-top: 1px solid rgba(247, 226, 185, .11); font-size: .82rem; justify-content: flex-start; overflow-x: auto; }
+  .ot-mainnav a { min-height: 30px; white-space: nowrap; }
+  .ot-mainnav .is-here::after { bottom: 0; }
+  .ot-now { margin-left: 0; }
+}
 
 /* ---------- 共享的小窗口壳 ---------- */
 html.guide-window-locked, html.guide-window-locked body { overflow: hidden !important; }
@@ -198,6 +209,7 @@ html.guide-window-locked, html.guide-window-locked body { overflow: hidden !impo
 
 /* ---------- 窄屏 ---------- */
 @media (max-width: 760px) {
+  .ot-head-inner { gap: 0 6px; }
   .ot-guide-actions { margin-left: auto; gap: 5px; }
   .ot-guide-btn { min-height: 30px; padding: 5px 7px; font-size: .68rem; letter-spacing: .02em; }
   .ot-now { margin-left: 0; }
@@ -252,6 +264,9 @@ html.guide-window-locked, html.guide-window-locked body { overflow: hidden !impo
   .guide-window .guide-end { padding: 22px 18px; }
   .guide-window .guide-end > p:not(.eyebrow) { font-size: 1rem; }
 }
+@media (max-width: 560px) {
+  .ot-brand-copy { display: none; }
+}
 @media (max-width: 480px) {
   .ot-brand-copy { display: none; }
   .ot-guide-btn { padding: 5px 7px; }
@@ -265,11 +280,21 @@ html.guide-window-locked, html.guide-window-locked body { overflow: hidden !impo
   .lg-body { padding: 0 16px; }
   .lg-toc { padding-left: 11px; padding-right: 11px; }
 }
+@media (max-width: 430px) {
+  .ot-guide-actions { gap: 4px; }
+  .ot-guide-btn { font-size: .62rem; padding: 4px 5px; letter-spacing: .01em; }
+  .ot-now { font-size: .62rem; padding: 4px 6px; gap: 4px; }
+  .ot-reset { min-height: 30px; padding: 4px 7px; }
+  .ot-reset-short { display: none; }
+}
 @media (max-width: 380px) {
   .ot-guide-btn { font-size: .62rem; padding: 4px 5px; }
   .ot-now { font-size: .62rem; padding: 4px 6px; }
   .ot-reset { padding: 4px 5px; font-size: .62rem; }
   .ot-head-inner { padding-left: 12px; padding-right: 12px; }
+}
+@media (max-width: 340px) {
+  .ot-now-label { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ot-guide-btn, .gw-close, .learn-guide .lg-btn, .lg-toc button { transition-duration: .001ms !important; }

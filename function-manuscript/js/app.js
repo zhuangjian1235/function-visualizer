@@ -129,7 +129,8 @@
 
   /* ---------- 顶栏与页脚 ---------- */
   function guideLaunchers() {
-    return `<div class="ot-guide-actions" role="group" aria-label="打开指南窗口">
+    return `<div class="ot-guide-actions" role="group" aria-label="工具箱与指南入口">
+        <a class="ot-guide-btn ot-toolbox-link" href="toolbox.html" target="_blank" rel="noopener" aria-label="打开原函数工具箱（在新标签页）" title="打开原函数工具箱（新标签页，完整体验原函数实验室）">原函数工具箱</a>
         <button class="ot-guide-btn" type="button" data-guide-open="learn" aria-haspopup="dialog" title="打开学习指南">学习指南</button>
         <button class="ot-guide-btn" type="button" data-guide-open="teacher" aria-haspopup="dialog" title="打开教师指南">教师指南</button>
       </div>`;
