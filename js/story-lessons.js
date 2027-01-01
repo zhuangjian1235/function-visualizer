@@ -6,7 +6,7 @@
   'use strict';
   const F = window.FMStory;
   if (!F || !F.EPISODES) throw new Error('FMStory must load before story-lessons.js');
-  if (F.LESSONS_VERSION === '3.5.1') return;
+  if (F.LESSONS_VERSION === '3.6.0') return;
   const E = F.EPISODES;
 
   const T = (id, visual, kicker, title, lead, steps, formula, takeaway, extra) => Object.assign({
@@ -565,6 +565,6 @@
     { only: 'uni' }
   ));
 
-  F.LESSONS_VERSION = '3.5.1';
-  F.VERSION = '3.5.1';
+  F.LESSONS_VERSION = '3.6.0';
+  F.VERSION = '3.6.0';
 })();
