@@ -7,7 +7,7 @@
 [![Version](https://img.shields.io/badge/version-3.6.0-c49b43?style=flat-square)](https://github.com/zhuangjian1235/function-visualizer)
 [![Live Demo](https://img.shields.io/badge/live-online%20demo-0f6b57?style=flat-square)](https://zhuangjian1235.github.io/function-visualizer/)
 [![Offline](https://img.shields.io/badge/offline-ready-2f8f6b?style=flat-square)](https://zhuangjian1235.github.io/function-visualizer/)
-[![Checks](https://img.shields.io/badge/checks-1122%20passing-6f7f6a?style=flat-square)](https://github.com/zhuangjian1235/function-visualizer)
+[![Checks](https://img.shields.io/badge/checks-1148%20passing-6f7f6a?style=flat-square)](https://github.com/zhuangjian1235/function-visualizer)
 
 **[打开在线教学版](https://zhuangjian1235.github.io/function-visualizer/)** · [学生指南 PDF](./function-manuscript/docs/function-learning-guide-v3.6.0.pdf) · [学生指南书页版](./function-manuscript/docs/function-learning-guide-v3.6.0.html) · [完整维护文档](./function-manuscript/README.md)
 
@@ -69,14 +69,22 @@ python -m http.server 8000
 
 随后访问 <http://localhost:8000/function-manuscript/>。第一次打开建议先看三分钟：选一条路线 → 听第 1 幕几句对白 → 打开一张讲解卡 → 做一次小检。
 
-### 5.2 指南与证据
+### 5.2 单文件版：只带走一个 HTML
+
+如果不想发送整个文件夹，直接把仓库根目录的 [函数思想史稿_单文件版_v3.6.0.html](./函数思想史稿_单文件版_v3.6.0.html) 发给对方。它把 8 个样式表、18 个运行脚本、7 幅布景、18 张角色立绘、原函数工具箱以及完整的 PDF / 书页版学习指南都装进一份约 8.8 MB 的 HTML。单独拷走这一份，断网后双击也能打开；旁边的 `art/`、`js/`、`docs/` 都不需要。
+
+- 重新生成：在 `function-manuscript` 目录运行 `node tools/build-single.mjs`；要另存到别处可加 `--out 路径`。
+- 专项验收：`node tests/single-file.mjs`。它会把文件单独拷进一个临时空目录，断网用 `file://` 打开，再实际打开故事、学习指南（含 PDF 与书页版 HTML）和原函数工具箱。
+- 多文件版仍是源码与日常开发入口；单文件版由同一份源码生成，并不是另一套页面。
+
+### 5.3 指南与证据
 
 - 顶栏的 **「原函数工具箱」** 位于「学习指南」左边，在新标签页打开随站打包的原通用函数实验工具，可以输入函数、看图象、拖参数、做变换。
 - 顶栏的 **「学习指南」** 打开五节目录的阅读小窗，含路线、一篇怎样展开、怎样算学过、学得更深和常见疑问。
 - 顶栏的 **「教师指南」** 是九节排演手记：学习链、课堂节奏、三条路径、理论依据与使用边界。
 - 站内 **「学习证据册」** 可导出 / 导入本机 JSON；「我的变化」把前后测四维并列；「学习体验回声」的 12 句自然陈述可在本地生成 **ARCS 教师摘要 HTML**。它是归纳线索，不是成绩单或心理测评。
 
-### 5.3 运行自动检查
+### 5.4 运行自动检查
 
 ```bash
 cd function-manuscript
@@ -87,9 +95,10 @@ node tests/story-tour.mjs
 node tests/guide-windows.mjs
 node tests/toolbox-entry.mjs
 node tests/story-portability.mjs
+node tests/single-file.mjs
 ```
 
-v3.6.0 最近一轮记录为 **13 套脚本、1132 项断言全部通过**（故事流程 62、讲解卡 14、动画 78、巡检 45、入场首页 20、指南小窗 23、工具箱入口 9、可携带性 9，以及先猜 / 今天一问 / 反思 / 成长卡 / 体验回声等专项）。它们验证软件行为和内容一致性，不等于教学效果实验。
+v3.6.0 最近一轮记录为 **14 套脚本、1148 项断言全部通过**（故事流程 62、讲解卡 14、动画 78、巡检 45、入场首页 20、指南小窗 23、工具箱入口 9、可携带性 9、单文件离线 16，以及先猜 / 今天一问 / 反思 / 成长卡 / 体验回声等专项）。它们验证软件行为和内容一致性，不等于教学效果实验。
 
 ## 6. 网页里值得试的几处
 
@@ -132,13 +141,14 @@ ln(x)  lg(x)  log(2,x)       sin^-1(x)  sin²(x)  √x
 x^2+y^2-4=0    y^2=4x        隐式方程 F(x,y)=0
 ```
 
-本地开发：在仓库根目录运行 `python -m http.server 8000`，访问 <http://localhost:8000/>。要生成单文件离线版，运行 `node tools/bundle.mjs`，得到 `dist/函数可视化网页.html`。教学版里的单文件副本是 `function-manuscript/toolbox.html`，由同一份通用实验室生成。根目录实验工具的完整语法、功能与已知局限以页面内说明和实际测试为准；它不做三角恒等化简，数值解与值域估计都按实际标注，详细边界以程序内提示为准。
+本地开发：在仓库根目录运行 `python -m http.server 8000`，访问 <http://localhost:8000/>。要打包根目录实验室的离线单文件，运行 `node tools/bundle.mjs`，得到 `dist/函数可视化网页.html`。教学版里的工具箱副本是 `function-manuscript/toolbox.html`，由同一份通用实验室生成。若要《函数思想史稿》七幕教学版的单文件，请用 `function-manuscript/tools/build-single.mjs`（见 5.2）。根目录实验工具的完整语法、功能与已知局限以页面内说明和实际测试为准；它不做三角恒等化简，数值解与值域估计都按实际标注，详细边界以程序内提示为准。
 
 ## 9. 目录结构
 
 ```text
 function-visualizer/
 ├── assets/readme/                 本 README 的 banner.png 与 flow.png
+├── 函数思想史稿_单文件版_v3.6.0.html  七幕教学版单文件离线交付（约 8.8 MB，可单独拷走）
 ├── function-manuscript/           v3.6.0 教学剧场（可直接双击 index.html）
 │   ├── index.html                 七幕视觉小说 + 讲解卡 + 证据册
 │   ├── toolbox.html               原函数工具箱（单文件随站副本）
@@ -146,6 +156,7 @@ function-visualizer/
 │   ├── docs/                      学习指南 PDF / HTML (v3.6.0)
 │   ├── screenshots/               桌面、手机、逐段动画与专项实拍
 │   ├── tests/                     自动验收与关键输出日志
+│   ├── tools/                     由同一份源码生成单文件版与原创布景
 │   └── README.md                  更详细的设计、维护与校订说明
 ├── index.html                    通用函数实验室入口（根目录旧工具）
 ├── src/  styles/  vendor/         数学引擎、渲染、样式与内嵌第三方库

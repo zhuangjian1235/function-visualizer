@@ -90,7 +90,9 @@
   }
   function portrait(id, label, cls) {
     if (!id) return '';
-    return `<figure class="vn-portrait ${cls || ''}" data-character="${esc(id)}"><img src="art/characters/${esc(id)}.svg" alt="${esc(label || '')}" draggable="false"></figure>`;
+    const inline = window.FMInlineAssets && window.FMInlineAssets.characters && window.FMInlineAssets.characters[id];
+    const src = inline || `art/characters/${esc(id)}.svg`;
+    return `<figure class="vn-portrait ${cls || ''}" data-character="${esc(id)}"><img src="${esc(src)}" alt="${esc(label || '')}" draggable="false"></figure>`;
   }
   function speakerBar(ep, who) {
     const c = castOf(ep, who);

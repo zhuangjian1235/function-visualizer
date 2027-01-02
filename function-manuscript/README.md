@@ -31,6 +31,14 @@
 - 推荐电脑或平板横屏（1366px 以上投影更舒适）；390px 手机宽度已经巡检七幕的开幕、抉择、随讲动画、落幕以及证据册等页面，无横向溢出。手机阅读长篇对白不如电脑方便。
 - 系统或浏览器开启“减少动态效果”，或证据册里选中「减少动态效果」时，随讲动画会直接显示终帧；仍可拖动滑块自己看。
 
+### 一份 HTML，带走整座剧场（单文件版）
+
+需要单独转发时，不必带着整个目录：仓库根目录的 [函数思想史稿_单文件版_v3.6.0.html](../函数思想史稿_单文件版_v3.6.0.html) 是可独立打开的完整教学版。8 个样式表、18 个运行脚本、7 幅布景、18 张角色立绘（全部以 data URI 内嵌）、原函数工具箱，以及学习指南的 PDF 和书页版 HTML，全都在这一份约 8.8 MB 的文件里。即使断网、把它单独拷进一个空文件夹，首页、七幕对白与随讲动画、指南小窗、PDF 和工具箱也都能用。
+
+- 生成：`node tools/build-single.mjs`（在 `function-manuscript` 目录运行）；`--out 路径` 可指定输出文件。脚本只读取同一份源码，不维护第二套页面。
+- 验收：`node tests/single-file.mjs`。测试把文件单独复制到空临时目录，断网后用 `file://` 打开，核验所有视觉资源为内嵌数据、无 HTTP 请求、主要学习页面可进入、指南两版文档保持原字节、工具箱模板能真正添加函数并绘图。
+- 改造页面的约定：单文件版复用多文件版的脚本、样式、美术，请优先改源文件再重新生成；不用手改生成的 HTML。
+
 ## 学习指南与老师怎么读
 
 - **学生 / 自学者**：从顶栏的「学习指南」打开一扇独立小窗，五节目录可以边读边跳到对应段落：怎么选路线、一幕怎样展开、怎样算学过、学得更深、常见疑问。想离线慢慢读或打印，也可打开 [完整版 PDF](docs/function-learning-guide-v3.6.0.pdf) 或 [书页版 HTML](docs/function-learning-guide-v3.6.0.html)（根目录也保留上一版 `函数思想史稿_学习指南_v3.5.1.*`）。
@@ -281,6 +289,7 @@ function-manuscript/
 │  ├─ labs.js / labs2.js / labs3.js / labs4.js   原七扇窗实验台（选做工坊展开时才挂载）
 ├─ art/                          原创矢量布景与人物立绘 (SVG)
 ├─ assets/favicon.svg            本地图标
+├─ tools/build-single.mjs        生成仓库根目录的单文件教学版（零依赖，仅开发用）
 ├─ screenshots/                  实际渲染截图（桌面 / 390px 手机 / file://）
 │  └─ motion-review/             9 段随讲动画的逐帧审片联系表
 ├─ tools/generate-art.mjs        布景与人物立绘生成器（仅开发用，不影响运行时）
@@ -314,10 +323,11 @@ node tests/arcs-growth.mjs
 node tests/arcs-motivation.mjs
 node tests/guide-windows.mjs
 node tests/toolbox-entry.mjs
+node tests/single-file.mjs
 node tests/motion-review.mjs
 ```
 
-最近一次验证（v3.6.0，2027-01-02，Windows / Edge Chromium）：
+最近一次验证（v3.6.0，2027-01-02，Windows / Edge Chromium）——**14 套验收脚本合计 1148 项断言通过**：
 
 | 脚本 | 覆盖 | 结果 |
 | --- | --- | --- |
@@ -334,6 +344,7 @@ node tests/motion-review.mjs
 | `tests/arcs-motivation.mjs` | 学习体验回声专项：12 题 60 个原生单选的混排与可见/属性不泄维度；真实鼠标、方向键、部分作答草稿不落盘；保存、dirty 状态、清空确认与取消、刷新和导出导入；sanitize 白名单/旧四键/污染本机存储；教师摘要 HTML 的四维均值（部分作答不按 0）、逐题原文、边界说明、无脚本无外链；1440px 双列与 390px 单列、五个数字按钮一行可点；全程零错误 | **61 / 61 通过**，截图与示例摘要 `screenshots/arcs/`，日志 `tests/arcs-motivation.latest.log` |
 | `tests/guide-windows.mjs` | 学习指南 / 教师指南小窗专项：原函数工具箱 → 学习指南 → 教师指南的顶栏顺序、旧导航入口退场；学习指南五节 anchor、PDF/HTML 文档存在；教师指南九节及 1260px 宽窗无表内横向溢出；Esc / 遮罩关闭、焦点归还、滚动锁、小窗内 SPA 跳转、旧 `#/guide` 书签与清理竞态、390px 手机阅读与滚动，全程零错误 | **23 / 23 通过**，截图 `screenshots/guide-windows-*.png`，日志 `tests/guide-windows.latest.log` |
 | `tests/toolbox-entry.mjs` | 原函数工具箱入口专项：随站单文件存在且自包含；1440–320px 共 21 个宽度下三个入口同处第一行、间距和无溢出；新标签链接不改动指南小窗；`toolbox.html` 能真实打开原工具、添加二次函数并正常出图；全程零错误 | **9 / 9 通过**，截图 `screenshots/toolbox-entry-*.png`，日志 `tests/toolbox-entry.latest.log` |
+| `tests/single-file.mjs` | 教学版单文件专项：在隔离临时目录里只留一份 HTML，断网以 `file://` 打开；无外链样式/脚本、无 HTTP(S) 请求；七张布景与角色立绘为内嵌数据；首页选路线、对白/立绘/随讲动画、地图/证据册/前测可进入；学习指南小窗的 PDF 新标签字节与原始文件等长同头、书页版 HTML 新窗口可读；工具箱能打开并添加二次函数；全程零错误 | **16 / 16 通过**，截图 `screenshots/single-file-home.png`、`single-file-w1.png`，日志 `tests/single-file.latest.log` |
 | `tests/motion-review.mjs` | 审片联系表生成：9 张图 × 每段 5–7 个关键时刻；用同一确定性 `frame(key,t)`，不启动视频编码器 | 生成 `screenshots/motion-review/*.png`，用于人眼逐帧审片 |
 
 测试会在一次运行里走完多幕；答案键采用固定种子轮换，因此自动点击依据 `FMStory` 数据和选项正确性而非字母位置。测试脚本只读取公开运行数据。
